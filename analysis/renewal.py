@@ -16,7 +16,7 @@ from scipy.optimize import minimize
 from scipy.stats import rankdata
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED, BOOT, RIDGE = 7, 2000, 1e-3
+SEED, BOOT, RIDGE, MIN_CELL = 7, 2000, 1e-3, 150
 FEATURES = ["industry", "borough", "years_licensed", "has_other_license", "has_valid_bbl"]
 
 
@@ -147,7 +147,7 @@ def write(r: dict, sens: dict):
         "model": "Use the model: it reaches more of the licenses that will not renew, and its "
                  "probabilities are calibrated.",
         "rule": "Use the type rule. The model does not beat it by the pre-set margin.",
-        "neither": "Neither ranking reaches twice what random contact would. Contact by renewal date.",
+        "neither": "Neither ranking passes the bars set in advance. Ranking adds little over contacting everyone due.",
     }[r["verdict"]]
     rows = sorted([t for t in r["by_type"]], key=lambda t: (t["industry"], t["split"] != "train"))
     lines = [
@@ -175,9 +175,10 @@ def write(r: dict, sens: dict):
     (ROOT / "analysis" / "renewal.md").write_text("\n".join(lines))
     site = ROOT / "site" / "data" / "site.json"
     data = json.loads(site.read_text())
-    # cells under 50 licenses are left out of the site, as elsewhere
+    # the site publishes no cell under 150 licenses; a type is shown only if both of its renewals clear it
+    small = {t["industry"] for t in r["by_type"] if t["n"] < MIN_CELL}
     data["renewal"] = {k: v for k, v in r.items() if k not in ("coef", "by_type")} | {
-        "by_type": [t for t in r["by_type"] if t["n"] >= 50]}
+        "by_type": [t for t in r["by_type"] if t["industry"] not in small], "types_total": len({t["industry"] for t in r["by_type"]})}
     site.write_text(json.dumps(data, separators=(",", ":"), default=float))
     print("wrote analysis/renewal.md and the renewal block of site/data/site.json")
 

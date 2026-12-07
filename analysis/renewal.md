@@ -14,7 +14,7 @@ Calibration on test: mean predicted minus observed +0.6 points, slope 0.81 (pass
 
 Not renewed at the test renewal, by years licensed (descriptive): under 2 28.8%, 2 to 4 27.3%, 4 to 8 20.3%, 8 or more 16.1%.
 
-**Verdict: Neither ranking reaches twice what random contact would. Contact by renewal date.**
+**Verdict: Neither ranking passes the bars set in advance. Ranking adds little over contacting everyone due.**
 
 Counting unresolved as not renewed: verdict neither.
 

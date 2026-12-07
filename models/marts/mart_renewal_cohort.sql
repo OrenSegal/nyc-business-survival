@@ -8,34 +8,12 @@ with lic as (
     where s.license_type = 'Premises'
 ),
 
--- Each type's most common next expiration among running licenses, and the share on it.
-phase as (
-    select industry, expiry as next_due, count(*) as n_on_date,
-           sum(count(*)) over (partition by industry) as n_running,
-           row_number() over (partition by industry order by count(*) desc, expiry) as rnk
-    from lic
-    where not is_event and not end_date_imputed
-    group by industry, expiry
-),
-
-types as (
-    select industry, next_due,
-           -- latest date on the type's month-day, same year parity, on or before the cutoff
-           case when make_date(2026 - (2026 - year(next_due)) % 2, month(next_due), day(next_due))
-                     <= cast('{{ var("renewal_test_cutoff") }}' as date)
-                then make_date(2026 - (2026 - year(next_due)) % 2, month(next_due), day(next_due))
-                else make_date(2024 - (2026 - year(next_due)) % 2, month(next_due), day(next_due))
-           end as d_test
-    from phase
-    where rnk = 1
-      and n_on_date >= {{ var('renewal_min_phase_share') }} * n_running
-      and industry <> 'Electronics'   -- renumbered in 2026-09 (README, deviation)
-),
-
+-- Types and dates are pinned in seeds/renewal_schedule.csv: the addendum's rule applied to the
+-- 2026-12-07 pull. Recomputing them each week would change the test's scope as renewals post.
 dates as (
-    select industry, 'test' as split, d_test as due_date from types
+    select industry, 'test' as split, cast(d_test as date) as due_date from {{ ref('renewal_schedule') }}
     union all
-    select industry, 'train', make_date(year(d_test) - 2, month(d_test), day(d_test)) from types
+    select industry, 'train', cast(d_train as date) from {{ ref('renewal_schedule') }}
 ),
 
 cohort as (

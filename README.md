@@ -18,11 +18,12 @@ complaints a business draws. By the pre-set rule, complaints
 should not be used to target outreach.**
 
 **A second test, pre-registered before it ran ([`docs/prereg-renewal.md`](docs/prereg-renewal.md)):
-licenses can only end on their type's fixed renewal date, and about 21% lapse at each renewal.
+almost every recorded license end falls on its type's fixed renewal date, and about 21% lapse at
+each renewal.
 A model fit on 2023-2024 renewals reached 16.2% of the 2025-2026 lapses when contacting the
 top 10%, against 13.6% for ranking by license type and 10% at random. That misses both bars
-set in advance, so the advice is to contact everyone due, timed to each type's renewal date,
-rather than to rank them.**
+set in advance: ranking licenses before a renewal adds little over contacting everyone due.
+Whether outreach changes renewals was not tested.**
 
 The results are also a website ([`site/`](site/), static HTML and d3, deployed to GitHub
 Pages by the weekly refresh) and a per-neighborhood feed for Scouted, my pre-opening venue
@@ -136,9 +137,10 @@ check, not findings.
 
 Profiling the renewal calendar showed that most license types renew on one fixed date: Home
 Improvement Contractor licenses on 28 February of odd years, Secondhand Dealer - General on 31
-July of odd years, Stoop Line Stands on 31 March of even years. A license can only end on that
-date. Two consequences: a 36-month figure compares types that get one renewal in three years with
-types that get two, and an outreach plan is a calendar before it is a ranking.
+July of odd years, Stoop Line Stands on 31 March of even years, and almost every recorded end
+falls on that date (exceptions: mid-term surrenders and closures, and garages, whose dates follow
+each license). So a 36-month figure compares types that get one renewal in three years with types
+that get two.
 
 The addendum was committed (c32a2ab) before any cohort was built. For 15 license types that
 renew on one date, a training renewal (2023 or 2024) and a test renewal two years later; every
@@ -157,7 +159,8 @@ so they are not reused. Full output in [`analysis/renewal.md`](analysis/renewal.
 model's lead at 10% is 2.6 points (95% bootstrap interval 1.7 to 3.5): real, but under the
 5 points set in advance, and neither ranking reaches the 20% bar. The model is calibrated on
 test (mean prediction 0.6 points high, slope 0.81, just inside the 0.8 bound). AUC 0.60 against
-0.55. The verdict by the pre-set rule is "neither": contact by renewal date. The strongest single
+0.55. The verdict by the pre-set rule is "neither": ranking adds little over contacting everyone
+due. Whether contact changes anything was not tested. The strongest single
 signal is tenure: 28.8% of licenses under two years old lapsed at the test renewal, against
 16.1% of those held eight years or more. Types differ less than Part 1 suggests once each is
 compared at one renewal: test rates run from 7.8% to 32.6%, and the six largest types sit
@@ -236,6 +239,14 @@ commits its premises rows only, since an Individual license number leads back to
 - **36 months mixes renewal counts.** Licenses can only end on their type's renewal date, and
   types renew yearly or every two years, so Part 1's 36-month figure compares types with
   different numbers of renewals. The renewal test compares one renewal each.
+- **Training features near the deleted history.** Features are dated 90 days before each renewal.
+  For the 2023 renewals of three types (16,495 training rows) that date is before 2022-12-30, so
+  another license the business held then may have been deleted, undercounting "holds another
+  license" in training only. The type rule does not use that feature, so the verdict cannot turn
+  on it.
+- **The renewal test's types and dates are pinned** ([`seeds/renewal_schedule.csv`](seeds/renewal_schedule.csv))
+  from the 2026-12-07 pull, so the weekly refresh reruns the same test on updated statuses. The
+  site shows types with at least 150 licenses due at both renewals.
 - **The renewal test covers one-date types only.** Tobacco, Electronic Cigarette, Newsstand and
   Electronics licenses renew on more than one date (or were renumbered) and are left out.
 - **The deleted history is inferred from the data.** The truncation date comes from what is

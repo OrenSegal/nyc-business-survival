@@ -19,3 +19,12 @@ seeds:
         data_tests: [unique, not_null]
       - name: scouted_slug
         data_tests: [not_null]
+  - name: renewal_schedule
+    description: >
+      The renewal test's license types and their train and test renewal dates, from the rule in
+      docs/prereg-renewal.md applied to the 2026-12-07 pull (a type is in when at least 85% of its
+      running licenses share one next expiration date). Pinned so weekly refreshes keep the same
+      test. Written once by the rule-computing version of mart_renewal_cohort in commit a1ea5b8.
+    columns:
+      - name: industry
+        data_tests: [unique, not_null]

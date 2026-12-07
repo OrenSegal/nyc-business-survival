@@ -118,19 +118,19 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </div></section>
 
 <section class="band" id="act"><div class="wrap">
- <div class="label">OUTREACH</div><h2>Where pre-renewal outreach would reach the most at-risk licenses</h2>
- <p>Each row is one license type in one borough, with at least 150 licenses. Ranked by licenses running today times the shortfall against the city's three-year figure. That product is a sizing device for a priority list, not a forecast. This cut was not in the pre-registered plan, so treat it as exploratory. The renewal test below checks, on later data, whether ranking licenses helps at all.</p>
+ <div class="label">OUTREACH, DESCRIPTIVE</div><h2>Where the most licenses sit below the city figure</h2>
+ <p>Each row is one license type in one borough, with at least 150 licenses. Ranked by licenses running today times the shortfall against the city's three-year figure. That product is a sizing device for a priority list, not a forecast. This cut was not in the pre-registered plan, so treat it as exploratory. It includes Electronics, which the renewal test below leaves out (renumbered in 2026). That test checks, on later data, whether ranking licenses helps at all.</p>
  <div class="scroll"><table class="stack" id="t-act"></table></div>
 </div></section>
 
 <section class="band" id="renewal"><div class="wrap">
- <div class="label">THE RENEWAL TEST</div><h2>Timing matters more than targeting</h2>
+ <div class="label">THE RENEWAL TEST</div><h2>Ranking licenses adds little before a renewal</h2>
  <p id="r-p"></p>
  <div class="grid2">
   <div class="card"><div class="label">SHARE OF NEXT RENEWAL'S LAPSES REACHED, BY HOW MANY ARE CONTACTED</div><div id="r-cap"></div><p class="cap" id="r-cap-note"></p></div>
   <div><p class="verdict" id="r-verdict"></p><p id="r-why"></p></div>
  </div>
- <div class="label" style="margin-top:22px">EACH LICENSE TYPE LAPSES ON ITS OWN RENEWAL DATE</div>
+ <div class="label" style="margin-top:22px">EACH LICENSE TYPE RENEWS ON ITS OWN DATE (TYPES WITH 150 OR MORE LICENSES DUE)</div>
  <div class="scroll"><table class="stack" id="t-ren"></table></div>
 </div></section>
 
@@ -160,7 +160,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <li>Some ended licenses have no real end date, so the pull date stands in for it. Survival for them is slightly too high.</li>
   <li>Older history is deleted, so each age's closure rate comes from 2023 onward. The curves describe recent conditions.</li>
   <li>311 complaints are matched by parcel. In a large building a complaint may be about another tenant.</li>
-  <li>Licenses can only end on their type's renewal date, and some types renew yearly while others renew every two years. A 36-month figure therefore compares types with different numbers of renewals; the renewal test above uses one renewal per license instead.</li>
+  <li>Almost all recorded license ends fall on their type's renewal date, and some types renew yearly while others renew every two years. A 36-month figure therefore compares types with different numbers of renewals; the renewal test above uses one renewal per license instead.</li>
+  <li>In the renewal test, training features are dated 90 days before a 2023 renewal, which for three types falls before the deleted-history date, so another license a business held then may be missing. That affects one feature in training only; the type rule does not use it.</li>
   <li>Still open: a run on Databricks (configured, not yet run), and real closure dates, which accrue from each weekly pull.</li>
  </ul>
 </div></section>
@@ -330,14 +331,14 @@ function text() {
 function renewal() {
   const r = D.renewal; if (!r) return;
   const MD = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month: 'long', day: 'numeric'});
-  $('#r-p').textContent = `A license can only lapse on its type's renewal date. At the latest renewal of each of ${new Set(r.by_type.map(t => t.industry)).size} license types that renew on one date, ${pct(r.nonrenew_test)} of ${num(r.n_test)} licenses due did not renew, close to the ${pct(r.nonrenew_train)} two years earlier. The test, fixed in advance: fit a model and a simple rule on the earlier renewals, then see which reaches more of the later lapses when only some licenses can be contacted.`;
+  $('#r-p').textContent = `Almost every recorded license end falls on its type's renewal date. At the latest renewal of each of ${r.types_total} license types that renew on one date, ${pct(r.nonrenew_test)} of ${num(r.n_test)} licenses due did not renew, close to the ${pct(r.nonrenew_train)} two years earlier. The test, fixed in advance: fit a model and a simple rule on the earlier renewals, then see which reaches more of the later lapses when only some licenses can be contacted.`;
   const groups = [5, 10, 20], mx = Math.max(...groups.map(g => r['model_' + g]), .2);
   $('#r-cap').innerHTML = groups.map(g => `<div style="margin:12px 0"><div class="cap" style="margin-bottom:4px">Contact the top ${g}%</div>` +
     [['Random', g / 100, 'var(--line2)'], ['Type rule', r['rule_' + g], 'var(--muted)'], ['Model', r['model_' + g], 'var(--blue)']].map(([n, v, col]) =>
       `<div style="display:grid;grid-template-columns:6.5em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:4px 0;font-size:14px"><span>${n}</span><div class="bar"><i style="width:${(v / mx * 100).toFixed(1)}%;background:${col}"></i></div><span class="n" style="text-align:right">${pct(v)}</span></div>`).join('') + '</div>').join('');
   $('#r-cap-note').textContent = `Model minus rule at 10%: ${(r.diff_10 * 100).toFixed(1)} points (95% interval ${(r.diff_lo * 100).toFixed(1)} to ${(r.diff_hi * 100).toFixed(1)}). AUC ${r.auc_model.toFixed(2)} for the model, ${r.auc_rule.toFixed(2)} for the rule.`;
-  $('#r-verdict').textContent = {model: 'Use the model to rank outreach.', rule: 'Rank outreach by license type.', neither: 'Contact everyone due, in time for their renewal date. Ranking adds little.'}[r.verdict];
-  $('#r-why').textContent = r.verdict === 'neither' ? `The model is measurably better than the rule, but contacting its top 10% still reaches only ${pct(r.model_10)} of the licenses that lapse, against a pre-set bar of 20%, and its lead over the rule is under the 5 points set in advance. What predicts lapsing best is tenure: ${pct(r.by_tenure['under 2'])} of licenses under two years old lapsed at the last renewal, against ${pct(r.by_tenure['8 or more'])} of those held eight years or more. The lever is the calendar: each type's renewal date says when to reach out.` : '';
+  $('#r-verdict').textContent = {model: 'Use the model to rank outreach.', rule: 'Rank outreach by license type.', neither: 'Neither ranking passes the bar set in advance. Contacting everyone due before their renewal date loses little.'}[r.verdict];
+  $('#r-why').textContent = r.verdict === 'neither' ? `The model is measurably better than the rule, but contacting its top 10% still reaches only ${pct(r.model_10)} of the licenses that lapse, against a pre-set bar of 20%, and its lead over the rule is under the 5 points set in advance. What predicts lapsing best is tenure: ${pct(r.by_tenure['under 2'])} of licenses under two years old lapsed at the last renewal, against ${pct(r.by_tenure['8 or more'])} of those held eight years or more. Whether outreach changes renewals at all was not tested.` : '';
   const rows = r.by_type.filter(t => t.split === 'test').map(t => ({...t, train: r.by_type.find(u => u.industry === t.industry && u.split === 'train')})).sort((a, b) => a.due.slice(5).localeCompare(b.due.slice(5)));
   $('#t-ren').innerHTML = '<thead><tr><th>License type</th><th>Renews on</th><th class="n">Due at last renewal</th><th class="n">Lapsed, 2 years before</th><th class="n">Lapsed, last renewal</th></tr></thead><tbody>' +
     rows.map(t => `<tr><td>${esc(t.industry)}</td><td>${MD(t.due)}</td><td class="n">${num(t.n)} <span class="cap">(${t.due.slice(0, 4)})</span></td><td class="n">${t.train ? pct(t.train.rate) : 'n/a'}</td><td class="n">${pct(t.rate)}</td></tr>`).join('') + '</tbody>';
