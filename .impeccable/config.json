@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-07T22:10:49.861Z",
+        "reason": "Claude: display headings (h1, h2) set at 1.08 to 1.12 on purpose; body text is 1.55"
+      }
+    ]
+  }
+}
