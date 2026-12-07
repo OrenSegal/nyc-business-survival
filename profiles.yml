@@ -6,7 +6,7 @@ nyc_business_survival:
   outputs:
     duckdb:
       type: duckdb
-      path: survival.duckdb
+      path: "{{ env_var('DUCKDB_PATH', 'survival.duckdb') }}"
       threads: 4
     databricks:
       type: databricks

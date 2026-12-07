@@ -178,7 +178,11 @@ def main():
     # Deviation: the pre-registered event definition counted category conversions as closures.
     conv = prem.is_category_conversion
     as_registered = prem.assign(is_event=prem.is_event | conv)
-    assert (prem.loc[conv, "end_date"] >= pd.Timestamp("2026-01-01")).all(), "a conversion falls inside the Part 2 window"
+    # Check the real expiration, not end_date (which the conversion flag resets to the pull date).
+    early = con.sql("""select count(*) from main_quarantine.qa_license_issues q
+                       join main_staging.stg_dcwp__licenses s using (license_nbr)
+                       where q.rule = 'closed_by_category_conversion' and s.expiration_date < date '2026-01-01'""").fetchall()[0][0]
+    assert early == 0, f"{early} conversions expire inside the Part 2 window"
     reg_all = km_at(as_registered)[36]
     elec = prem.industry == "Electronics"
     reg_elec = km_at(as_registered[elec])[36]

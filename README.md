@@ -13,8 +13,8 @@ pedicab businesses (22%), stoop line stands, dealers in products for the disable
 electronics stores. Complaints do not help pick who will close: licenses at addresses with a
 business complaint in 2023 ended at the same rate over the next two years as those without
 (risk ratio 0.98, 95% CI 0.93 to 1.03). A placebo, heating complaints in the same building,
-predicted closure slightly better (1.11). So whatever moves closure risk here is about the
-building or the block, not the complaints a business draws. By the pre-set rule, complaints
+predicted closure slightly (1.11). The only signal found is a building-level one, not the
+complaints a business draws. By the pre-set rule, complaints
 should not be used to target outreach.**
 
 ![Premises licenses still running, by borough](charts/survival_by_borough.png)
@@ -35,7 +35,7 @@ cohorts hold only the businesses that survived.
 
 A plain Kaplan-Meier curve ignores that. It says 89% of premises licenses last three years
 (88.6%). Done properly, with each license entering the risk set only from the date it could
-first have been seen (2022-12-30, or its issuance if later), the figure is 63.7%. Every result
+first have been seen (2022-12-30, or its issuance if later), the figure is 63.6%. Every result
 here uses the second method, called delayed entry or left truncation. One consequence is in
 the cohort table in [`analysis/results.md`](analysis/results.md): licenses issued before 2023
 have no first-year estimate, because the data cannot see their first year.
@@ -54,7 +54,7 @@ for Renewal and Suspended licenses are still running on the pull date.
 intervals. A group is "high loss" when the top of its 36-month interval is below the
 all-premises figure. The same curves are recomputed with `lifelines` in Python. The
 pre-registered tolerance was 0.001; the largest difference across 24 groups and 3 horizons was
-4.1e-07.
+3.7e-07.
 
 **Part 2.** A landmark design, so complaints are always counted before the outcome. Cohort:
 25,201 premises licenses with a valid parcel id (BBL), issued by 2023-01-01 and still running
@@ -72,16 +72,16 @@ Three-year survival, premises licenses. Full tables, with 12 and 60 months, in
 
 | Group | Licenses | 36 months (95% CI) | High loss |
 |---|---|---|---|
-| All premises | 56,612 | 63.7% (62.9% to 64.4%) | |
+| All premises | 56,612 | 63.6% (62.9% to 64.4%) | |
 | Bronx | 6,579 | 60.9% (58.6% to 63.1%) | yes |
-| Brooklyn | 14,146 | 61.5% (59.9% to 63.1%) | yes |
+| Brooklyn | 14,146 | 61.5% (59.9% to 63.0%) | yes |
 | Queens | 13,933 | 63.1% (61.5% to 64.6%) | |
 | Manhattan | 10,335 | 66.6% (64.7% to 68.4%) | |
 | Staten Island | 3,156 | 70.6% (67.2% to 73.7%) | |
 | Pedicab Business | 343 | 22.1% (17.3% to 27.2%) | yes |
 | Dealer In Products For The Disabled | 2,565 | 53.1% (49.6% to 56.5%) | yes |
 | Stoop Line Stand | 2,856 | 54.2% (51.0% to 57.3%) | yes |
-| Electronics | 7,107 | 58.0% (55.7% to 60.3%) | yes |
+| Electronics | 7,107 | 57.9% (55.6% to 60.1%) | yes |
 | Home Improvement Contractor | 19,222 | 68.4% (67.1% to 69.6%) | |
 | Electronic Cigarette Dealer | 2,791 | 82.4% (78.3% to 85.7%) | |
 
@@ -93,9 +93,9 @@ Individual licenses (tow truck drivers, sightseeing guides and the like) last le
 | Business complaint at the parcel in 2023 | 0.98 | 0.93 to 1.03 |
 | Placebo: HEAT/HOT WATER at the parcel in 2023 | 1.11 | 1.04 to 1.19 |
 
-Crude two-year closure risk was 23.1% with complaints and 21.2% without; within industry and
+Crude two-year closure risk was 23.1% with complaints and 21.3% without; within industry and
 borough the gap disappears. Licenses with three or more complaints closed at 22.3%, no higher
-than those with one or two (23.5%).
+than those with one or two (23.6%).
 
 **Checks fixed in advance.** At business level, three-year survival is 66.0%. Dropping the 982
 ended licenses that have no real end date (see Limits) gives 64.4%, and the borough order does
@@ -103,14 +103,20 @@ not change. Without them, the complaints risk ratio is still 0.98 (0.93 to 1.03)
 
 ## Deviation from the plan
 
-After committing the plan I found 998 licenses with status Close whose business holds a newer,
-running license in the same merged category. In September 2026 DCWP folded "Electronics Store"
+After committing the plan I found 985 licenses with status Close whose business holds a newer,
+running license in the same merged category, issued while the old one was still valid. In September 2026 DCWP folded "Electronics Store"
 and "Electronic & Home Appliance Service Dealer" into "Electronics" and reissued licenses under
 new numbers. Counted as closures, as the plan's definition would, they cut electronics
-three-year survival from 58.0% to 47.8% and the all-premises figure from 63.7% to 62.1%. The
+three-year survival from 57.9% to 47.7% and the all-premises figure from 63.6% to 62.1%. The
 build treats them as still running (rule `closed_by_category_conversion`). Three borderline
 industries (Employment Agency, Pawnbroker, Secondhand Dealer - Auto) are flagged high loss only
-under the corrected figure, so I leave them out of the short answer. Part 2 is unaffected.
+under the corrected figure, so I leave them out of the short answer. Part 2 is unaffected: every converted license
+expires after its outcome window closes, which `analysis/analyze.py` asserts.
+
+Two smaller departures from the written plan. The truncation date in the build is 2022-12-30,
+not 2022-12-31, so that licenses expiring on 2022-12-31 enter the risk set before they end.
+The intervals are Greenwood on the log(-log) scale, the variant lifelines reports, because a
+plain Greenwood interval can run past 0 or 1.
 
 ## Data quality
 
@@ -127,7 +133,7 @@ counts them, instead of dropping them silently. From this run:
 | Duplicate license number | drop | 2 |
 | Premises outside NYC or without a borough | flag | 8,496 |
 | Premises without a valid parcel id | flag | 1,825 |
-| Closed by the category conversion | flag | 998 |
+| Closed by the category conversion | flag | 985 |
 | Point outside the NYC bounding box | flag | 62 |
 | Borough disagrees with the parcel id's borough digit | flag | 23 |
 | 311 complaint without a valid parcel id | drop | 7,041 |
@@ -156,6 +162,9 @@ coordinates rounded. Details in [`docs/governance.md`](docs/governance.md).
 - **A parcel is not a business.** 311 complaints are matched by parcel id. In a large building
   with many tenants, a complaint may be about someone else. That dilutes any real effect, so
   "no evidence" is not "no effect".
+- **A period estimate.** Because older history is deleted, every age's closure rate is observed
+  only in 2023 to 2026 and pooled across cohorts. The curve describes recent conditions, not how
+  a 2015 cohort actually fared.
 - **One exposure year, one landmark.** Complaints in 2023, outcomes in 2024-2025. A different
   year could differ.
 - **The deleted history is inferred from the data.** The truncation date comes from what is

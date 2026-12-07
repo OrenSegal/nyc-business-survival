@@ -40,6 +40,8 @@ rules as (
                  and n.business_unique_id = s.business_unique_id
                  and n.license_nbr <> s.license_nbr
                  and n.issue_date > s.issue_date
+                 -- a renumbering, not a lapse: the new license was issued while the old one was still valid
+                 and n.issue_date <= s.expiration_date
                  and n.license_status in ('Active', 'Ready for Renewal')
            ) from src as s
     union all

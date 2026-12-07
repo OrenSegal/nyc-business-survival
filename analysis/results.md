@@ -19,25 +19,25 @@ License rows staged: 74,928. Spells kept: 74,064.
 | licenses | duplicate_license_nbr | drop | 2 |
 | licenses | premises_outside_nyc_or_no_borough | flag | 8,496 |
 | licenses | premises_missing_or_invalid_bbl | flag | 1,825 |
-| licenses | closed_by_category_conversion | flag | 998 |
+| licenses | closed_by_category_conversion | flag | 985 |
 | licenses | point_outside_nyc | flag | 62 |
 | licenses | borough_disagrees_with_bbl | flag | 23 |
 
 ## Part 1: survival by industry and borough
 
-Kaplan-Meier with delayed entry. 'High loss' means the upper end of the 36-month interval is below the all-Premises figure (63.7%).
+Kaplan-Meier with delayed entry. 'High loss' means the upper end of the 36-month interval is below the all-Premises figure (63.6%).
 
 | Group | Licenses | 12 months | 36 months (95% CI) | 60 months | High loss |
 |---|---|---|---|---|---|
-| Premises | 56,612 | 91.5% | 63.7% (62.9% to 64.4%) | 45.0% |  |
+| Premises | 56,612 | 91.5% | 63.6% (62.9% to 64.4%) | 44.9% |  |
 | Individual | 17,452 | 78.3% | 43.3% (42.0% to 44.5%) | 30.1% |  |
 
 | Group | Licenses | 12 months | 36 months (95% CI) | 60 months | High loss |
 |---|---|---|---|---|---|
 | Bronx | 6,579 | 91.2% | 60.9% (58.6% to 63.1%) | 41.1% | yes |
-| Brooklyn | 14,146 | 90.8% | 61.5% (59.9% to 63.1%) | 42.2% | yes |
-| Queens | 13,933 | 91.3% | 63.1% (61.5% to 64.6%) | 43.4% |  |
-| Manhattan | 10,335 | 92.3% | 66.6% (64.7% to 68.4%) | 49.8% |  |
+| Brooklyn | 14,146 | 90.8% | 61.5% (59.9% to 63.0%) | 42.2% | yes |
+| Queens | 13,933 | 91.3% | 63.1% (61.5% to 64.6%) | 43.3% |  |
+| Manhattan | 10,335 | 92.3% | 66.6% (64.7% to 68.4%) | 49.7% |  |
 | Staten Island | 3,156 | 93.7% | 70.6% (67.2% to 73.7%) | 50.9% |  |
 
 | Group | Licenses | 12 months | 36 months (95% CI) | 60 months | High loss |
@@ -48,7 +48,7 @@ Kaplan-Meier with delayed entry. 'High loss' means the upper end of the 36-month
 | Pawnbroker | 389 | 67.9% | 54.1% (44.2% to 62.9%) | 44.6% | yes |
 | Stoop Line Stand | 2,856 | 89.6% | 54.2% (51.0% to 57.3%) | 36.8% | yes |
 | Secondhand Dealer - Auto | 693 | 85.6% | 56.6% (48.9% to 63.6%) | 32.6% | yes |
-| Electronics | 7,107 | 92.8% | 58.0% (55.7% to 60.3%) | 35.3% | yes |
+| Electronics | 7,107 | 92.7% | 57.9% (55.6% to 60.1%) | 34.9% | yes |
 | Debt Collection Agency | 2,195 | 94.8% | 61.6% (57.5% to 65.4%) | 39.9% |  |
 | Secondhand Dealer - General | 5,788 | 91.4% | 61.8% (59.3% to 64.2%) | 43.1% |  |
 | Tow Truck Company | 381 | 93.3% | 65.6% (55.4% to 74.0%) | 43.9% |  |
@@ -79,25 +79,25 @@ Issue-year cohorts, 12-month survival. Cohorts issued before 2023 are conditiona
 
 n/a: no license in that cohort was at risk at 12 months. Licenses issued before 2023 only enter the data when they reach 2023, by which time they are past their first year.
 
-Ignoring the deleted history (entry at day 0 for everyone) gives 36-month survival of 88.6% for Premises licenses, against 63.7% with delayed entry.
+Ignoring the deleted history (entry at day 0 for everyone) gives 36-month survival of 88.6% for Premises licenses, against 63.6% with delayed entry.
 
 ## Checks fixed in advance
 
-- SQL against lifelines: 24 groups x 3 horizons, largest difference in survival or interval bounds 4.14e-07.
-- Business level (Premises, 48,988 businesses): 36-month survival 66.0% (65.2% to 66.8%), against 63.7% at license level.
+- SQL against lifelines: 24 groups x 3 horizons, largest difference in survival or interval bounds 3.70e-07.
+- Business level (Premises, 48,988 businesses): 36-month survival 66.0% (65.2% to 66.8%), against 63.6% at license level.
 - Without the 982 ended Premises licenses that have no real end date: 36-month survival 64.4% (63.6% to 65.2%).
   - Bronx: 61.8% (primary 60.9%)
-  - Brooklyn: 62.4% (primary 61.5%)
+  - Brooklyn: 62.3% (primary 61.5%)
   - Manhattan: 67.7% (primary 66.6%)
   - Queens: 63.7% (primary 63.1%)
   - Staten Island: 71.5% (primary 70.6%)
 
 ## Deviation from the plan
 
-After the plan was committed I found 998 Premises licenses with status Close whose business holds a newer running license in the merged category. DCWP closed the old license number when it merged the electronics categories in September 2026. These are renumberings, so the build treats them as still running (rule `closed_by_category_conversion`). Under the definition as registered, which counts them as closures:
+After the plan was committed I found 985 Premises licenses with status Close whose business holds a newer running license in the merged category. DCWP closed the old license number when it merged the electronics categories in September 2026. These are renumberings, so the build treats them as still running (rule `closed_by_category_conversion`). Under the definition as registered, which counts them as closures:
 
-- All Premises, 36 months: 62.1% as registered, 63.7% corrected.
-- Electronics, 36 months: 47.8% as registered, 58.0% corrected.
+- All Premises, 36 months: 62.1% as registered, 63.6% corrected.
+- Electronics, 36 months: 47.7% as registered, 57.9% corrected.
 
 High-loss flags that change with the correction: Employment Agency (flagged only after the correction), Pawnbroker (flagged only after the correction), Secondhand Dealer - Auto (flagged only after the correction).
 
@@ -107,7 +107,7 @@ Part 2 is unaffected: every conversion falls after its outcome window closes.
 
 Landmark cohort: 25,201 Premises licenses running on 2024-01-01 with a valid parcel; 8,885 had at least one business complaint at their parcel in 2023, 3,237 at least one HEAT/HOT WATER complaint.
 
-Crude two-year closure risk: 23.1% with complaints, 21.2% without.
+Crude two-year closure risk: 23.1% with complaints, 21.3% without.
 
 | Exposure | Mantel-Haenszel risk ratio | 95% CI |
 |---|---|---|
@@ -122,8 +122,8 @@ Dose (crude, not tested):
 
 | Business complaints in 2023 | Licenses | Ended within two years |
 |---|---|---|
-| 0 | 16,316 | 21.2% |
-| 1-2 | 5,547 | 23.5% |
+| 0 | 16,316 | 21.3% |
+| 1-2 | 5,547 | 23.6% |
 | 3 or more | 3,338 | 22.3% |
 
 Without licenses that have no real end date: risk ratio 0.98 (0.93 to 1.03).

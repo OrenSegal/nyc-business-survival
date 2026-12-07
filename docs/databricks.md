@@ -61,6 +61,9 @@ and `_snapshots`.
   point `macros/landing.sql` at those tables.
 - `dbt.date_spine` or `dbt.datediff` rendering differently on Databricks SQL. Both are
   dbt's own cross-database macros, but neither has been run here.
+- The correlated `exists (...)` subqueries in `qa_license_issues` (the conversion rule) and
+  `int_licenses_valid`. Databricks SQL supports them in WHERE, but the conversion rule uses one
+  inside a select expression; if that is refused, rewrite it as a left join on a deduplicated set.
 - The mask function needs `string` columns; the three masked kinds (name, phone, address) are.
 
 ## Time and cost
