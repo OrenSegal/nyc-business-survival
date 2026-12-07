@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: stg_dcwp__licenses
+    description: >
+      DCWP Issued Licenses (data.cityofnewyork.us/d/w7w3-xahh), one row per source row, typed.
+      The source is a current snapshot, not a history: it holds licenses that are running now
+      or that ended after about 2022-12-30. Earlier closures were deleted by the city.
+    columns:
+      - name: license_nbr
+        description: License number. Meant to be unique; duplicates go to quarantine.
+        data_tests: [not_null]
+      - name: business_unique_id
+        description: DCWP business id. One business can hold several licenses.
+      - name: license_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Active', 'Expired', 'Ready for Renewal', 'Surrendered', 'Failed to Renew',
+                         'Close', 'Voided', 'Revoked', 'Suspended', 'Out of Business']
+      - name: license_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Premises', 'Individual']
+      - name: issue_date
+        description: Initial issuance date. Null when the source text is not a date.
+      - name: expiration_date
+        description: Current expiration date. For ended licenses this is the end date used.
+      - name: business_name
+        description: Legal name. For Individual licenses this is a person's name.
+        config: {meta: {pii: true, pii_kind: name}}
+      - name: dba_trade_name
+        config: {meta: {pii: true, pii_kind: name}}
+      - name: contact_phone
+        config: {meta: {pii: true, pii_kind: phone}}
+      - name: address_building
+        config: {meta: {pii: true, pii_kind: address}}
+      - name: address_street_name
+        config: {meta: {pii: true, pii_kind: address}}
+      - name: apt_suite
+        config: {meta: {pii: true, pii_kind: address}}
+      - name: latitude
+        description: Point location. Treated as an address for Individual licenses.
+        config: {meta: {pii: true, pii_kind: location}}
+      - name: longitude
+        config: {meta: {pii: true, pii_kind: location}}
+
+  - name: stg_311__complaints
+    description: >
+      311 Service Requests (data.cityofnewyork.us/d/erm2-nwe9), only the four business complaint
+      types and HEAT/HOT WATER, only the window the ingest pulled (2023 by default).
+    columns:
+      - name: unique_key
+        data_tests: [not_null]
+      - name: created_date
+        data_tests: [not_null]
+      - name: complaint_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Noise - Commercial', 'Consumer Complaint', 'Food Establishment',
+                         'Food Poisoning', 'HEAT/HOT WATER']

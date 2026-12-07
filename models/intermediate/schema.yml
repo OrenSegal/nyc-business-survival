@@ -1,0 +1,24 @@
+version: 2
+models:
+  - name: int_licenses_valid
+    description: Licenses that pass every 'drop' rule in qa_license_issues. Still has PII.
+    columns:
+      - name: license_nbr
+        data_tests: [unique, not_null]
+  - name: int_license_spells
+    description: >
+      One survival spell per license on a days-since-issuance clock. A license is at risk on
+      day t when entry_day < t <= exit_day. entry_day is above zero only for licenses issued
+      before the truncation date, which are in the data only because they lasted past it.
+    columns:
+      - name: license_nbr
+        data_tests: [unique, not_null]
+      - name: exit_day
+        data_tests: [not_null]
+      - name: end_date_imputed
+        description: Ended, but the expiration date is after the pull date, so the end date is the pull date.
+  - name: int_bbl_complaints
+    description: Business complaints and placebo (HEAT/HOT WATER) complaints per parcel in the exposure window.
+    columns:
+      - name: bbl
+        data_tests: [unique, not_null]

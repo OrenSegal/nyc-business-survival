@@ -1,0 +1,18 @@
+# `duckdb` (default): local file, also what CI runs. Reads parquet from data/landing.
+# `databricks`: Free Edition serverless SQL warehouse with Unity Catalog. Needs the three
+# env vars below (docs/databricks.md). Parses; not yet run against a workspace.
+nyc_business_survival:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: survival.duckdb
+      threads: 4
+    databricks:
+      type: databricks
+      catalog: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"
+      schema: "{{ env_var('DATABRICKS_SCHEMA', 'nyc_survival') }}"
+      host: "{{ env_var('DATABRICKS_HOST', 'unset.cloud.databricks.com') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '/sql/1.0/warehouses/unset') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN', 'unset') }}"
+      threads: 4

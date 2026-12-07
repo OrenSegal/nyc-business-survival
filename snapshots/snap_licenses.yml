@@ -1,0 +1,11 @@
+snapshots:
+  - name: snap_licenses
+    description: >
+      Status history, one version per change. The source only shows today's status, so real
+      end dates for Surrendered, Revoked and Close licenses start accruing from the first pull.
+    relation: ref('int_licenses_valid')
+    config:
+      schema: snapshots
+      unique_key: license_nbr
+      strategy: check
+      check_cols: [license_status, expiration_date]

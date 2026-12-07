@@ -1,0 +1,15 @@
+[project]
+name = "nyc-business-survival"
+version = "0.1.0"
+description = "How long do licensed NYC businesses last, and do 311 complaints predict closure?"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "dlt[parquet]",
+    "dbt-core",
+    "dbt-duckdb",
+    "dbt-databricks",
+    "duckdb",
+    "pandas",
+    "lifelines",
+    "matplotlib",
+]

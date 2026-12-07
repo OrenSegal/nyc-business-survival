@@ -1,0 +1,51 @@
+# Data governance
+
+The license file is public, but it still names people. For Individual licenses (tow truck
+drivers, sightseeing guides, pedicab drivers) the business name is a person's name, and every
+row carries a phone number and a street address. Public is not the same as fine to republish
+in bulk next to an analysis, so the project treats these columns as PII.
+
+## Where PII lives
+
+| Layer | Schema | PII | Who reads it |
+|---|---|---|---|
+| Landing parquet | volume `nyc_raw.landing` | yes, as pulled | the ingest job and data stewards |
+| Staging | `*_staging` | yes, tagged and masked | stewards; everyone else sees `***` |
+| Quarantine | `*_quarantine` | no columns, but joins back to staging by license number | stewards |
+| Intermediate | `*_intermediate` | no names or phones; keeps parcel id (BBL) for the 311 join | stewards, engineers |
+| Snapshot | `*_snapshots` | same as staging | stewards |
+| Marts | `*_marts` | none | analysts, dashboards |
+
+PII columns are listed once, as `meta: {pii: true, pii_kind: ...}` on the staging model
+(`models/staging/schema.yml`). Everything else reads that list:
+
+- `tests/assert_no_pii_in_marts.sql` fails the build if any mart table has a column whose
+  name matches a tagged column.
+- `macros/apply_governance.sql` (Databricks) turns the same list into Unity Catalog column
+  tags, puts a mask on name, phone and address columns, and grants the reader group the marts
+  schema only.
+- `ingest/make_fixture.py` nulls the same columns before writing the sample that is committed
+  for CI, and rounds coordinates to about a kilometre.
+
+Marts stop at neighborhood grain (borough, NTA, ZIP, community board). The parcel id stays in
+intermediate. A license number is public and is kept as the fact key.
+
+## Unity Catalog plan
+
+1. Catalog `workspace` (Free Edition default), schemas created by dbt per layer.
+2. Groups: `nyc_survival_stewards` (full read), `nyc_survival_readers` (marts only).
+3. After each build on Databricks:
+   `dbt run-operation apply_governance --target databricks --args '{analysts: nyc_survival_readers, stewards: nyc_survival_stewards}'`
+4. Check: as a reader, `select contact_phone from <catalog>.<schema>_staging.stg_dcwp__licenses limit 1`
+   returns `***`, and `select * from <catalog>.<schema>_staging.stg_dcwp__licenses` without
+   a grant fails.
+
+Status: the macro compiles; it has not run against a workspace. Free Edition has one user,
+so the group checks need a second identity or a service principal to prove.
+
+## Retention
+
+The source deletes licenses that ended before about 2022-12-30. The dbt snapshot
+(`snapshots/snap_licenses.yml`) keeps every status change from the first pull onward, which is
+how real end dates for surrendered and revoked licenses start to accrue. It holds PII and
+sits with staging.

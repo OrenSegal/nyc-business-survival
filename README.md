@@ -1,0 +1,226 @@
+# How long do licensed NYC businesses last, and do 311 complaints predict closure?
+
+A dbt project and a short analysis on two NYC open datasets: the city's business licenses
+(DCWP) and 311 complaints. It asks which kinds of licensed businesses, and which boroughs,
+lose the most licenses in the first three years, and whether complaints at a business's
+address in one year predict that its license ends in the next two. The use case is deciding
+where the licensing department should spend pre-renewal outreach. The plan, metrics and
+decision rules were committed before any result ([`docs/prereg.md`](docs/prereg.md), first commit).
+
+**Short answer: about 64% of storefront and other premises licenses are still running three
+years after they were first issued. Bronx and Brooklyn sit below that line, and so do
+pedicab businesses (22%), stoop line stands, dealers in products for the disabled and
+electronics stores. Complaints do not help pick who will close: licenses at addresses with a
+business complaint in 2023 ended at the same rate over the next two years as those without
+(risk ratio 0.98, 95% CI 0.93 to 1.03). A placebo, heating complaints in the same building,
+predicted closure slightly better (1.11). So whatever moves closure risk here is about the
+building or the block, not the complaints a business draws. By the pre-set rule, complaints
+should not be used to target outreach.**
+
+![Premises licenses still running, by borough](charts/survival_by_borough.png)
+
+## The data, and the trap in it
+
+- [DCWP Issued Licenses](https://data.cityofnewyork.us/d/w7w3-xahh): 74,928 rows, pulled
+  2026-12-07. One row per license, with its first issuance date, current expiration date and
+  current status.
+- [311 Service Requests](https://data.cityofnewyork.us/d/erm2-nwe9), calendar 2023 only, five
+  complaint types: Noise - Commercial, Consumer Complaint, Food Establishment and Food Poisoning
+  (about the business), and HEAT/HOT WATER (the placebo). 332,416 rows.
+
+The license file looks like a history but is a snapshot. The city deletes licenses that ended
+long ago. Ended licenses in the file almost all expire on or after 2022-12-31, and the share
+of each issuance year still active is higher for 2010 (0.69) than for 2022 (0.45). Older
+cohorts hold only the businesses that survived.
+
+A plain Kaplan-Meier curve ignores that. It says 89% of premises licenses last three years
+(88.6%). Done properly, with each license entering the risk set only from the date it could
+first have been seen (2022-12-30, or its issuance if later), the figure is 63.7%. Every result
+here uses the second method, called delayed entry or left truncation. One consequence is in
+the cohort table in [`analysis/results.md`](analysis/results.md): licenses issued before 2023
+have no first-year estimate, because the data cannot see their first year.
+
+## Method
+
+**Unit.** One license. A business can hold licenses in several categories; a business-level
+version (a business ends when its last license ends) is a check.
+
+**Clock.** Days since first issuance. A license ends when its status is Expired, Failed to
+Renew, Surrendered, Revoked, Close or Out of Business, on its expiration date. Active, Ready
+for Renewal and Suspended licenses are still running on the pull date.
+
+**Part 1.** Kaplan-Meier with delayed entry, computed in SQL
+([`mart_survival_curve`](models/marts/mart_survival_curve.sql)), with log-log Greenwood 95%
+intervals. A group is "high loss" when the top of its 36-month interval is below the
+all-premises figure. The same curves are recomputed with `lifelines` in Python. The
+pre-registered tolerance was 0.001; the largest difference across 24 groups and 3 horizons was
+4.1e-07.
+
+**Part 2.** A landmark design, so complaints are always counted before the outcome. Cohort:
+25,201 premises licenses with a valid parcel id (BBL), issued by 2023-01-01 and still running
+on 2024-01-01. Exposure: any business complaint at the same parcel in 2023. Outcome: the
+license ended before 2026-01-01. Effect: Mantel-Haenszel risk ratio across industry by borough
+strata, with a Greenland-Robins interval. The placebo exposure is a HEAT/HOT WATER complaint at
+the same parcel: a landlord's problem, not the business's. The rule: use complaints only if the
+risk ratio is at least 1.25, its interval is above 1, and the placebo's excess is less than half
+the main one.
+
+## Results
+
+Three-year survival, premises licenses. Full tables, with 12 and 60 months, in
+[`analysis/results.md`](analysis/results.md).
+
+| Group | Licenses | 36 months (95% CI) | High loss |
+|---|---|---|---|
+| All premises | 56,612 | 63.7% (62.9% to 64.4%) | |
+| Bronx | 6,579 | 60.9% (58.6% to 63.1%) | yes |
+| Brooklyn | 14,146 | 61.5% (59.9% to 63.1%) | yes |
+| Queens | 13,933 | 63.1% (61.5% to 64.6%) | |
+| Manhattan | 10,335 | 66.6% (64.7% to 68.4%) | |
+| Staten Island | 3,156 | 70.6% (67.2% to 73.7%) | |
+| Pedicab Business | 343 | 22.1% (17.3% to 27.2%) | yes |
+| Dealer In Products For The Disabled | 2,565 | 53.1% (49.6% to 56.5%) | yes |
+| Stoop Line Stand | 2,856 | 54.2% (51.0% to 57.3%) | yes |
+| Electronics | 7,107 | 58.0% (55.7% to 60.3%) | yes |
+| Home Improvement Contractor | 19,222 | 68.4% (67.1% to 69.6%) | |
+| Electronic Cigarette Dealer | 2,791 | 82.4% (78.3% to 85.7%) | |
+
+Individual licenses (tow truck drivers, sightseeing guides and the like) last less:
+43.3% at three years.
+
+| Complaints question | Risk ratio | 95% CI |
+|---|---|---|
+| Business complaint at the parcel in 2023 | 0.98 | 0.93 to 1.03 |
+| Placebo: HEAT/HOT WATER at the parcel in 2023 | 1.11 | 1.04 to 1.19 |
+
+Crude two-year closure risk was 23.1% with complaints and 21.2% without; within industry and
+borough the gap disappears. Licenses with three or more complaints closed at 22.3%, no higher
+than those with one or two (23.5%).
+
+**Checks fixed in advance.** At business level, three-year survival is 66.0%. Dropping the 982
+ended licenses that have no real end date (see Limits) gives 64.4%, and the borough order does
+not change. Without them, the complaints risk ratio is still 0.98 (0.93 to 1.03).
+
+## Deviation from the plan
+
+After committing the plan I found 998 licenses with status Close whose business holds a newer,
+running license in the same merged category. In September 2026 DCWP folded "Electronics Store"
+and "Electronic & Home Appliance Service Dealer" into "Electronics" and reissued licenses under
+new numbers. Counted as closures, as the plan's definition would, they cut electronics
+three-year survival from 58.0% to 47.8% and the all-premises figure from 63.7% to 62.1%. The
+build treats them as still running (rule `closed_by_category_conversion`). Three borderline
+industries (Employment Agency, Pawnbroker, Secondhand Dealer - Auto) are flagged high loss only
+under the corrected figure, so I leave them out of the short answer. Part 2 is unaffected.
+
+## Data quality
+
+Each rule is a model in [`models/quarantine/`](models/quarantine/) that sets rows aside and
+counts them, instead of dropping them silently. From this run:
+
+| Rule | Action | Rows |
+|---|---|---|
+| Voided license (never valid) | drop | 644 |
+| Issuance date missing or the 1900-12-31 placeholder | drop | 164 |
+| Ended on or before it was issued | drop | 54 |
+| Expiration missing or after 2035 (2056, 2100) | drop | 32 |
+| Ended before the truncation date (should not exist) | drop | 3 |
+| Duplicate license number | drop | 2 |
+| Premises outside NYC or without a borough | flag | 8,496 |
+| Premises without a valid parcel id | flag | 1,825 |
+| Closed by the category conversion | flag | 998 |
+| Point outside the NYC bounding box | flag | 62 |
+| Borough disagrees with the parcel id's borough digit | flag | 23 |
+| 311 complaint without a valid parcel id | drop | 7,041 |
+
+Flagged licenses stay in the survival curves but leave any result that needs a location. A
+test checks that every staged license is either a spell or set aside, never both.
+
+## Governance
+
+Business names (a person's name for individual licenses), phones and street addresses are
+tagged as PII once, in the staging docs. A test fails the build if any mart has one of those
+columns; I checked that it fails when one is planted. Marts stop at neighborhood grain and
+never carry the parcel id. On Databricks, a macro turns the same tags into Unity Catalog column
+tags and masks and grants readers the marts schema only. The CI sample has PII nulled and
+coordinates rounded. Details in [`docs/governance.md`](docs/governance.md).
+
+## Limits
+
+- **No real closure date for some licenses.** Surrendered, Revoked and Close licenses often keep
+  a future expiration date, so the end date used is the pull date, later than the truth. That
+  pushes survival up. Dropping them moves three-year survival by under a point. The dbt snapshot
+  records status changes from now on, so real end dates accrue with each pull.
+- **A license is not a business.** Licensing ends for reasons other than closing (moving,
+  changing category, a license no longer required). The business-level check moves the
+  headline by about two points, which is a floor on this, not a full answer.
+- **A parcel is not a business.** 311 complaints are matched by parcel id. In a large building
+  with many tenants, a complaint may be about someone else. That dilutes any real effect, so
+  "no evidence" is not "no effect".
+- **One exposure year, one landmark.** Complaints in 2023, outcomes in 2024-2025. A different
+  year could differ.
+- **The deleted history is inferred from the data.** The truncation date comes from what is
+  missing, not from a city retention policy I could find.
+- **Databricks not run.** The Databricks target parses in CI. It has not been run against a
+  workspace; see [`docs/databricks.md`](docs/databricks.md).
+
+## Attacks I tested, and what is left
+
+Tested: survivorship from the deleted history (delayed entry, and the naive number shown next to
+it), a category rename faking churn (the industry map, then the conversion rule), counting
+complaints after the outcome (landmark design and a test), a building effect passing for a
+business effect (placebo complaints), mix of industry and borough (stratified risk ratio), end
+dates I had to impute (dropping them), license against business grain, an SQL estimator bug
+(lifelines cross-check), estimates past the data (horizons with no one at risk report n/a),
+PII leaking into marts (test, checked to fail).
+
+Not covered: a real closure date, tenants within a parcel, other 311 years, other outcome
+windows, and a Databricks run.
+
+## How it is built
+
+```
+ingest/socrata.py        dlt: licenses (replace) and 311 (incremental by month) to parquet
+ingest/make_fixture.py   the PII-free sample CI runs on
+models/staging/          types and names; PII tagged here and nowhere later
+models/quarantine/       data quality rules, one row per broken rule, and a summary
+models/intermediate/     valid licenses, one survival spell per license, complaints per parcel
+models/marts/            star schema: fct_license_spells; dim_business, dim_industry,
+                         dim_location, dim_date; survival curve and summary; landmark cohort
+snapshots/               license status history from the first pull on
+tests/                   reconciliation, clock, curve shape, no look-ahead, no PII in marts
+macros/                  landing (the one DuckDB/Databricks difference), apply_governance
+analysis/analyze.py      lifelines cross-check, checks, risk ratios, results.md and the chart
+```
+
+`dbt build` runs 61 nodes: 1 seed, 16 models, 1 snapshot and 43 tests. The SQL sticks to dbt's
+cross-database macros, so the only adapter switch is where raw files are read
+([`macros/landing.sql`](macros/landing.sql)). CI builds the sample, runs the lifelines
+cross-check on it, and parses the Databricks target.
+
+## Run it
+
+DuckDB (this is what produced every number above):
+
+```bash
+uv sync
+uv run python ingest/socrata.py        # about 7 minutes: licenses 2, 311 for 2023 5
+export DBT_PROFILES_DIR=.
+uv run dbt build                       # about 30 seconds
+uv run python analysis/analyze.py      # writes analysis/results.md and the chart
+```
+
+Without downloading anything, on the committed sample (numbers will differ):
+
+```bash
+export DBT_PROFILES_DIR=.
+uv run dbt build --vars '{landing_path: fixtures, min_industry_licenses: 50}'
+uv run python analysis/analyze.py --check
+```
+
+Databricks Free Edition: ingest locally, upload the parquet to a Unity Catalog volume, then
+`uv run dbt build --target databricks`. The step-by-step checklist is in
+[`docs/databricks.md`](docs/databricks.md).
+
+Status: DuckDB verified end to end. Databricks parses, not run.
+
+MIT licence.

@@ -1,0 +1,25 @@
+version: 2
+models:
+  - name: qa_license_issues
+    description: >
+      Every license row that breaks a data quality rule, one row per rule. 'drop' rows are
+      removed from all analysis. 'flag' rows keep their survival record but are left out of
+      borough results and the 311 join. Restricted schema: joins back to PII by license number.
+    columns:
+      - name: rule
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['duplicate_license_nbr', 'voided_never_valid', 'issue_date_missing_or_placeholder',
+                         'expiration_missing_or_far_future', 'issue_after_pull_date', 'ended_on_or_before_issue',
+                         'ended_before_truncation_date', 'closed_by_category_conversion', 'premises_outside_nyc_or_no_borough',
+                         'premises_missing_or_invalid_bbl', 'borough_disagrees_with_bbl', 'point_outside_nyc']
+      - name: action
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['drop', 'flag']
+  - name: qa_311_issues
+    description: 311 rows set aside, with the rule that caught them.
+  - name: qa_summary
+    description: Rows caught per rule. Zero-count rules do not appear.

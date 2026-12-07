@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: fct_license_spells
+    description: >
+      Fact table, grain one license. Issuance to end (or to the pull date) on a
+      days-since-issuance clock, with delayed entry for licenses issued before the truncation date.
+    columns:
+      - name: license_nbr
+        description: DCWP license number (public). Degenerate dimension.
+        data_tests: [unique, not_null]
+      - name: business_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_business'), field: business_key}
+      - name: industry_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_industry'), field: industry_key}
+      - name: location_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_location'), field: location_key}
+      - name: issue_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: end_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: is_event
+        description: True when the license ended (Expired, Failed to Renew, Surrendered, Revoked, Close, Out of Business).
+      - name: entry_day
+        description: Day the license joins the risk set. 0 unless issued before the truncation date.
+      - name: exit_day
+        description: Day it ended or was last seen running.
+
+  - name: dim_business
+    description: One row per DCWP business id. Holds no names, phones or addresses.
+    columns:
+      - name: business_key
+        data_tests: [unique, not_null]
+  - name: dim_industry
+    description: License category after merging renamed categories (seeds/industry_map.csv).
+    columns:
+      - name: industry_key
+        data_tests: [unique, not_null]
+  - name: dim_location
+    description: Neighborhood grain. 'Unknown' for Individual licenses and premises outside the five boroughs.
+    columns:
+      - name: location_key
+        data_tests: [unique, not_null]
+  - name: dim_date
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: mart_survival_curve
+    description: Kaplan-Meier survival with delayed entry, one row per group and day with at least one ending.
+    columns:
+      - name: survival
+        data_tests: [not_null]
+  - name: mart_survival_summary
+    description: Survival at 12, 36 and 60 months per group, with the pre-registered high-loss flag.
+  - name: mart_complaint_landmark
+    description: >
+      Landmark cohort for the complaints question. Premises licenses with a valid parcel, issued
+      by 2023-01-01 and running on 2024-01-01; complaints at the parcel in 2023; ended by 2026-01-01.
+      No parcel id or address is published here.

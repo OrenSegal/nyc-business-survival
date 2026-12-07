@@ -1,0 +1,11 @@
+version: 2
+seeds:
+  - name: industry_map
+    description: >
+      Categories that DCWP merged or renamed. On 2026-09-02 "Electronics" replaced
+      "Electronics Store" and "Electronic & Home Appliance Service Dealer". Without this map the
+      rename would look like old businesses closing and new ones opening. Categories not listed
+      map to themselves.
+    columns:
+      - name: business_category
+        data_tests: [unique, not_null]

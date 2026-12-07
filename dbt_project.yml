@@ -1,0 +1,44 @@
+name: nyc_business_survival
+version: "1.0.0"
+config-version: 2
+profile: nyc_business_survival
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+vars:
+  # Folder holding one subfolder of parquet per table. Defaults per adapter live in macros/landing.sql.
+  # CI points it at the committed sample in fixtures/.
+  # landing_path: data/landing/nyc_open_data
+  # The source keeps only licenses still running after this day; earlier closures were deleted.
+  # Every license enters the risk set at the later of its issuance and this date (docs/prereg.md).
+  truncation_date: "2022-12-30"
+  # Landmark design for the complaints question (docs/prereg.md, part 2).
+  landmark_date: "2024-01-01"
+  exposure_start: "2023-01-01"
+  outcome_end: "2026-01-01"
+  # Industries need this many Premises licenses to get their own survival row.
+  min_industry_licenses: 300
+
+seeds:
+  nyc_business_survival:
+    +quote_columns: false
+
+models:
+  nyc_business_survival:
+    # Staging and quarantine keep raw PII and live in schemas that are never shared (docs/governance.md).
+    staging:
+      +materialized: table
+      +schema: staging
+    quarantine:
+      +materialized: table
+      +schema: quarantine
+    intermediate:
+      +materialized: table
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts

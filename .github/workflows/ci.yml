@@ -1,0 +1,20 @@
+name: dbt build
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: .
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      # Every model, snapshot and test on the committed sample (about 4,000 licenses, PII removed).
+      - run: |
+          uv run dbt build --vars '{landing_path: fixtures, min_industry_licenses: 50}'
+      # The SQL Kaplan-Meier must match lifelines on the sample too.
+      - run: uv run python analysis/analyze.py --check
+      # The Databricks target must at least compile.
+      - run: uv run dbt parse --target databricks
