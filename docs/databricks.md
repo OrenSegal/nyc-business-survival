@@ -64,6 +64,11 @@ and `_snapshots`.
 - The correlated `exists (...)` subqueries in `qa_license_issues` (the conversion rule) and
   `int_licenses_valid`. Databricks SQL supports them in WHERE, but the conversion rule uses one
   inside a select expression; if that is refused, rewrite it as a left join on a deduplicated set.
+- The spatial join (`int_license_nta2020`). `macros/landing.sql` maps it to `st_geomfromgeojson`,
+  `st_point` and `st_contains`, Databricks SQL spatial functions I have not checked are on Free
+  Edition. If they are refused, compute the NTA on DuckDB and load
+  `int_license_nta2020` as a seed-like table; the rest of the build does not depend on how the
+  NTA was found. A row-count match with DuckDB (47,565 placed) is the check.
 - The mask function needs `string` columns; the three masked kinds (name, phone, address) are.
 
 ## Time and cost

@@ -9,3 +9,13 @@ seeds:
     columns:
       - name: business_category
         data_tests: [unique, not_null]
+  - name: scouted_neighborhoods
+    description: >
+      Each 2020 NTA and the Scouted neighborhood slug it rolls up to (Scouted migration 062:
+      23 curated NTAs fold into 13 curated neighborhoods, every other NTA is its own). Written by
+      ingest/make_scouted_map.py.
+    columns:
+      - name: nta2020
+        data_tests: [unique, not_null]
+      - name: scouted_slug
+        data_tests: [not_null]

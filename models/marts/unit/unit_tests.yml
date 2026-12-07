@@ -1,0 +1,37 @@
+unit_tests:
+  - name: km_delayed_entry_and_all_fail_day
+    description: >
+      Hand-computed Kaplan-Meier. Premises: L1 (0 to 5, ends), L2 (0 to 10, still running),
+      L3 enters late (3 to 10, ends), L4 enters late (6 to 8, ends).
+      Day 5: 3 at risk (L4 not yet in), 1 ends, S = 2/3. Day 8: 3 at risk (L1 gone, L4 in),
+      1 ends, S = 4/9. Day 10: 2 at risk, 1 ends, S = 2/9. Individual: one license ends on
+      day 4 with nobody else at risk, so S drops to exactly 0 (the guard for log(0)).
+    model: mart_survival_curve
+    given:
+      - input: ref('fct_license_spells')
+        rows:
+          - {license_nbr: L1, industry_key: i, location_key: u, license_type: Premises, issue_date: 2024-01-01, entry_day: 0, exit_day: 5, is_event: true, has_valid_borough: false}
+          - {license_nbr: L2, industry_key: i, location_key: u, license_type: Premises, issue_date: 2024-01-01, entry_day: 0, exit_day: 10, is_event: false, has_valid_borough: false}
+          - {license_nbr: L3, industry_key: i, location_key: u, license_type: Premises, issue_date: 2024-01-01, entry_day: 3, exit_day: 10, is_event: true, has_valid_borough: false}
+          - {license_nbr: L4, industry_key: i, location_key: u, license_type: Premises, issue_date: 2024-01-01, entry_day: 6, exit_day: 8, is_event: true, has_valid_borough: false}
+          - {license_nbr: I1, industry_key: i, location_key: u, license_type: Individual, issue_date: 2024-01-01, entry_day: 0, exit_day: 4, is_event: true, has_valid_borough: false}
+      - input: ref('dim_industry')
+        rows:
+          - {industry_key: i, industry: Tiny}
+      - input: ref('dim_location')
+        rows:
+          - {location_key: u, borough: Unknown, nta2020: Unknown}
+      - input: ref('scouted_neighborhoods')
+        rows:
+          - {nta2020: XX0101, scouted_slug: nowhere}
+    overrides:
+      vars: {min_industry_licenses: 100, min_nta_licenses: 100, min_segment_licenses: 100}
+    expect:
+      rows:
+        - {group_type: all, group_name: Premises, day: 5, n_at_risk: 3, n_events: 1, survival: 0.666666666667}
+        - {group_type: all, group_name: Premises, day: 8, n_at_risk: 3, n_events: 1, survival: 0.444444444444}
+        - {group_type: all, group_name: Premises, day: 10, n_at_risk: 2, n_events: 1, survival: 0.222222222222}
+        - {group_type: all, group_name: Individual, day: 4, n_at_risk: 1, n_events: 1, survival: 0.0}
+        - {group_type: issue_year, group_name: '2024', day: 5, n_at_risk: 3, n_events: 1, survival: 0.666666666667}
+        - {group_type: issue_year, group_name: '2024', day: 8, n_at_risk: 3, n_events: 1, survival: 0.444444444444}
+        - {group_type: issue_year, group_name: '2024', day: 10, n_at_risk: 2, n_events: 1, survival: 0.222222222222}

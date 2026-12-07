@@ -22,6 +22,10 @@ vars:
   outcome_end: "2026-01-01"
   # Industries need this many Premises licenses to get their own survival row.
   min_industry_licenses: 300
+  # Same for 2020 neighborhoods (map and Scouted export). Smaller areas are shown as too few to tell.
+  min_nta_licenses: 150
+  # Same for industry-within-borough segments. Also the smallest cell any export publishes.
+  min_segment_licenses: 150
 
 seeds:
   nyc_business_survival:

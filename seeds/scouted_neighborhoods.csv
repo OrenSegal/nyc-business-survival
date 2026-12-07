@@ -1,0 +1,263 @@
+nta2020,nta_name,scouted_slug,is_curated
+BK0101,Greenpoint,greenpoint,True
+BK0102,Williamsburg,williamsburg,True
+BK0103,South Williamsburg,south-williamsburg,False
+BK0104,East Williamsburg,east-williamsburg,False
+BK0201,Brooklyn Heights,brooklyn-heights,False
+BK0202,Downtown Brooklyn-DUMBO-Boerum Hill,dumbo,True
+BK0203,Fort Greene,fort-greene,False
+BK0204,Clinton Hill,clinton-hill,False
+BK0261,Brooklyn Navy Yard,brooklyn-navy-yard,False
+BK0301,Bedford-Stuyvesant (West),bedford-stuyvesant-west,False
+BK0302,Bedford-Stuyvesant (East),bedford-stuyvesant-east,False
+BK0401,Bushwick (West),bushwick,True
+BK0402,Bushwick (East),bushwick,True
+BK0471,The Evergreens Cemetery,the-evergreens-cemetery,False
+BK0501,Cypress Hills,cypress-hills,False
+BK0502,East New York (North),east-new-york-north,False
+BK0503,East New York-New Lots,east-new-york-new-lots,False
+BK0504,Spring Creek-Starrett City,spring-creek-starrett-city,False
+BK0505,East New York-City Line,east-new-york-city-line,False
+BK0571,Highland Park-Cypress Hills Cemeteries (South),highland-park-cypress-hills-cemeteries-south,False
+BK0601,Carroll Gardens-Cobble Hill-Gowanus-Red Hook,carroll-gardens-cobble-hill-gowanus-red-hook,False
+BK0602,Park Slope,park-slope,True
+BK0701,Windsor Terrace-South Slope,windsor-terrace-south-slope,False
+BK0702,Sunset Park (West),sunset-park-west,False
+BK0703,Sunset Park (Central),sunset-park-central,False
+BK0771,Green-Wood Cemetery,green-wood-cemetery,False
+BK0801,Prospect Heights,prospect-heights,False
+BK0802,Crown Heights (North),crown-heights-north,False
+BK0891,Lincoln Terrace Park,lincoln-terrace-park,False
+BK0901,Crown Heights (South),crown-heights-south,False
+BK0902,Prospect Lefferts Gardens-Wingate,prospect-lefferts-gardens-wingate,False
+BK1001,Bay Ridge,bay-ridge,False
+BK1002,Dyker Heights,dyker-heights,False
+BK1061,Fort Hamilton,fort-hamilton,False
+BK1091,Dyker Beach Park,dyker-beach-park,False
+BK1101,Bensonhurst,bensonhurst,False
+BK1102,Bath Beach,bath-beach,False
+BK1103,Gravesend (West),gravesend-west,False
+BK1201,Sunset Park (East)-Borough Park (West),sunset-park-east-borough-park-west,False
+BK1202,Borough Park,borough-park,False
+BK1203,Kensington,kensington,False
+BK1204,Mapleton-Midwood (West),mapleton-midwood-west,False
+BK1301,Gravesend (South),gravesend-south,False
+BK1302,Coney Island-Sea Gate,coney-island-sea-gate,False
+BK1303,Brighton Beach,brighton-beach,False
+BK1391,Calvert Vaux Park,calvert-vaux-park,False
+BK1401,Flatbush,flatbush,False
+BK1402,Flatbush (West)-Ditmas Park-Parkville,flatbush-west-ditmas-park-parkville,False
+BK1403,Midwood,midwood,False
+BK1501,Gravesend (East)-Homecrest,gravesend-east-homecrest,False
+BK1502,Madison,madison,False
+BK1503,Sheepshead Bay-Manhattan Beach-Gerritsen Beach,sheepshead-bay-manhattan-beach-gerritsen-beach,False
+BK1601,Ocean Hill,ocean-hill,False
+BK1602,Brownsville,brownsville,False
+BK1701,East Flatbush-Erasmus,east-flatbush-erasmus,False
+BK1702,East Flatbush-Farragut,east-flatbush-farragut,False
+BK1703,East Flatbush-Rugby,east-flatbush-rugby,False
+BK1704,East Flatbush-Remsen Village,east-flatbush-remsen-village,False
+BK1771,Holy Cross Cemetery,holy-cross-cemetery,False
+BK1801,Flatlands,flatlands,False
+BK1802,Marine Park-Mill Basin-Bergen Beach,marine-park-mill-basin-bergen-beach,False
+BK1803,Canarsie,canarsie,False
+BK1891,Marine Park-Plumb Island,marine-park-plumb-island,False
+BK1892,McGuire Fields,mcguire-fields,False
+BK1893,Canarsie Park & Pier,canarsie-park-pier,False
+BK5591,Prospect Park,prospect-park,False
+BK5691,Barren Island-Floyd Bennett Field,barren-island-floyd-bennett-field,False
+BK5692,Jamaica Bay (West),jamaica-bay-west,False
+BK5693,Shirley Chisholm State Park,shirley-chisholm-state-park,False
+BX0101,Mott Haven-Port Morris,mott-haven-port-morris,False
+BX0102,Melrose,melrose,False
+BX0201,Hunts Point,hunts-point,False
+BX0202,Longwood,longwood,False
+BX0291,North & South Brother Islands,north-south-brother-islands,False
+BX0301,Morrisania,morrisania,False
+BX0302,Claremont Village-Claremont (East),claremont-village-claremont-east,False
+BX0303,Crotona Park East,crotona-park-east,False
+BX0391,Crotona Park,crotona-park,False
+BX0401,Concourse-Concourse Village,concourse-concourse-village,False
+BX0402,Highbridge,highbridge,False
+BX0403,Mount Eden-Claremont (West),mount-eden-claremont-west,False
+BX0491,Yankee Stadium-Macombs Dam Park,yankee-stadium-macombs-dam-park,False
+BX0492,Claremont Park,claremont-park,False
+BX0501,University Heights (South)-Morris Heights,university-heights-south-morris-heights,False
+BX0502,Mount Hope,mount-hope,False
+BX0503,Fordham Heights,fordham-heights,False
+BX0601,West Farms,west-farms,False
+BX0602,Tremont,tremont,False
+BX0603,Belmont,belmont,False
+BX0701,University Heights (North)-Fordham,university-heights-north-fordham,False
+BX0702,Bedford Park,bedford-park,False
+BX0703,Norwood,norwood,False
+BX0801,Kingsbridge Heights-Van Cortlandt Village,kingsbridge-heights-van-cortlandt-village,False
+BX0802,Kingsbridge-Marble Hill,kingsbridge-marble-hill,False
+BX0803,Riverdale-Spuyten Duyvil,riverdale-spuyten-duyvil,False
+BX0901,Soundview-Bruckner-Bronx River,soundview-bruckner-bronx-river,False
+BX0902,Soundview-Clason Point,soundview-clason-point,False
+BX0903,Castle Hill-Unionport,castle-hill-unionport,False
+BX0904,Parkchester,parkchester,False
+BX0991,Soundview Park,soundview-park,False
+BX1001,Westchester Square,westchester-square,False
+BX1002,Throgs Neck-Schuylerville,throgs-neck-schuylerville,False
+BX1003,Pelham Bay-Country Club-City Island,pelham-bay-country-club-city-island,False
+BX1004,Co-op City,co-op-city,False
+BX1071,Hart Island,hart-island,False
+BX1091,Ferry Point Park-St. Raymond Cemetery,ferry-point-park-st-raymond-cemetery,False
+BX1101,Pelham Parkway-Van Nest,pelham-parkway-van-nest,False
+BX1102,Morris Park,morris-park,False
+BX1103,Pelham Gardens,pelham-gardens,False
+BX1104,Allerton,allerton,False
+BX1161,Hutchinson Metro Center,hutchinson-metro-center,False
+BX1201,Williamsbridge-Olinville,williamsbridge-olinville,False
+BX1202,Eastchester-Edenwald-Baychester,eastchester-edenwald-baychester,False
+BX1203,Wakefield-Woodlawn,wakefield-woodlawn,False
+BX1271,Woodlawn Cemetery,woodlawn-cemetery,False
+BX2691,Van Cortlandt Park,van-cortlandt-park,False
+BX2791,Bronx Park,bronx-park,False
+BX2891,Pelham Bay Park,pelham-bay-park,False
+MN0101,Financial District-Battery Park City,financial-district-battery-park-city,False
+MN0102,Tribeca-Civic Center,tribeca,True
+MN0191,The Battery-Governors Island-Ellis Island-Liberty Island,the-battery-governors-island-ellis-island-liberty-island,False
+MN0201,SoHo-Little Italy-Hudson Square,soho,True
+MN0202,Greenwich Village,greenwich-village,False
+MN0203,West Village,west-village,True
+MN0301,Chinatown-Two Bridges,chinatown-two-bridges,False
+MN0302,Lower East Side,lower-east-side,True
+MN0303,East Village,east-village,True
+MN0401,Chelsea-Hudson Yards,chelsea,True
+MN0402,Hell's Kitchen,hells-kitchen,False
+MN0501,Midtown South-Flatiron-Union Square,midtown,True
+MN0502,Midtown-Times Square,midtown,True
+MN0601,Stuyvesant Town-Peter Cooper Village,stuyvesant-town-peter-cooper-village,False
+MN0602,Gramercy,gramercy,False
+MN0603,Murray Hill-Kips Bay,murray-hill-kips-bay,False
+MN0604,East Midtown-Turtle Bay,midtown,True
+MN0661,United Nations,united-nations,False
+MN0701,Upper West Side-Lincoln Square,upper-west-side,True
+MN0702,Upper West Side (Central),upper-west-side,True
+MN0703,Upper West Side-Manhattan Valley,upper-west-side,True
+MN0801,Upper East Side-Lenox Hill-Roosevelt Island,upper-east-side,True
+MN0802,Upper East Side-Carnegie Hill,upper-east-side,True
+MN0803,Upper East Side-Yorkville,upper-east-side,True
+MN0901,Morningside Heights,morningside-heights,False
+MN0902,Manhattanville-West Harlem,manhattanville-west-harlem,False
+MN0903,Hamilton Heights-Sugar Hill,hamilton-heights-sugar-hill,False
+MN1001,Harlem (South),harlem,True
+MN1002,Harlem (North),harlem,True
+MN1101,East Harlem (South),east-harlem-south,False
+MN1102,East Harlem (North),east-harlem-north,False
+MN1191,Randall's Island,randalls-island,False
+MN1201,Washington Heights (South),washington-heights-south,False
+MN1202,Washington Heights (North),washington-heights-north,False
+MN1203,Inwood,inwood,False
+MN1291,Highbridge Park,highbridge-park,False
+MN1292,Inwood Hill Park,inwood-hill-park,False
+MN6491,Central Park,central-park,False
+QN0101,Astoria (North)-Ditmars-Steinway,astoria-north-ditmars-steinway,False
+QN0102,Old Astoria-Hallets Point,old-astoria-hallets-point,False
+QN0103,Astoria (Central),astoria-central,False
+QN0104,Astoria (East)-Woodside (North),astoria-east-woodside-north,False
+QN0105,Queensbridge-Ravenswood-Dutch Kills,queensbridge-ravenswood-dutch-kills,False
+QN0151,Rikers Island,rikers-island,False
+QN0161,Sunnyside Yards (North),sunnyside-yards-north,False
+QN0171,St. Michael's Cemetery,st-michaels-cemetery,False
+QN0191,Astoria Park,astoria-park,False
+QN0201,Long Island City-Hunters Point,long-island-city-hunters-point,False
+QN0202,Sunnyside,sunnyside,False
+QN0203,Woodside,woodside,False
+QN0261,Sunnyside Yards (South),sunnyside-yards-south,False
+QN0271,Calvary & Mount Zion Cemeteries,calvary-mount-zion-cemeteries,False
+QN0301,Jackson Heights,jackson-heights,False
+QN0302,East Elmhurst,east-elmhurst,False
+QN0303,North Corona,north-corona,False
+QN0401,Elmhurst,elmhurst,False
+QN0402,Corona,corona,False
+QN0501,Maspeth,maspeth,False
+QN0502,Ridgewood,ridgewood,False
+QN0503,Glendale,glendale,False
+QN0504,Middle Village,middle-village,False
+QN0571,Mount Olivet & All Faiths Cemeteries,mount-olivet-all-faiths-cemeteries,False
+QN0572,Middle Village Cemetery,middle-village-cemetery,False
+QN0573,St. John Cemetery,st-john-cemetery,False
+QN0574,Highland Park-Cypress Hills Cemeteries (North),highland-park-cypress-hills-cemeteries-north,False
+QN0601,Rego Park,rego-park,False
+QN0602,Forest Hills,forest-hills,False
+QN0701,College Point,college-point,False
+QN0702,Whitestone-Beechhurst,whitestone-beechhurst,False
+QN0703,Bay Terrace-Clearview,bay-terrace-clearview,False
+QN0704,Murray Hill-Broadway Flushing,murray-hill-broadway-flushing,False
+QN0705,East Flushing,east-flushing,False
+QN0706,Queensboro Hill,queensboro-hill,False
+QN0707,Flushing-Willets Point,flushing-willets-point,False
+QN0761,Fort Totten,fort-totten,False
+QN0791,Kissena Park,kissena-park,False
+QN0801,Kew Gardens Hills,kew-gardens-hills,False
+QN0802,Pomonok-Electchester-Hillcrest,pomonok-electchester-hillcrest,False
+QN0803,Fresh Meadows-Utopia,fresh-meadows-utopia,False
+QN0804,Jamaica Estates-Holliswood,jamaica-estates-holliswood,False
+QN0805,Jamaica Hills-Briarwood,jamaica-hills-briarwood,False
+QN0871,Mount Hebron & Cedar Grove Cemeteries,mount-hebron-cedar-grove-cemeteries,False
+QN0891,Cunningham Park,cunningham-park,False
+QN0901,Kew Gardens,kew-gardens,False
+QN0902,Richmond Hill,richmond-hill,False
+QN0903,South Richmond Hill,south-richmond-hill,False
+QN0904,Ozone Park (North),ozone-park-north,False
+QN0905,Woodhaven,woodhaven,False
+QN1001,South Ozone Park,south-ozone-park,False
+QN1002,Ozone Park,ozone-park,False
+QN1003,Howard Beach-Lindenwood,howard-beach-lindenwood,False
+QN1091,Spring Creek Park,spring-creek-park,False
+QN1101,Auburndale,auburndale,False
+QN1102,Bayside,bayside,False
+QN1103,Douglaston-Little Neck,douglaston-little-neck,False
+QN1104,Oakland Gardens-Hollis Hills,oakland-gardens-hollis-hills,False
+QN1191,Alley Pond Park,alley-pond-park,False
+QN1201,Jamaica,jamaica,False
+QN1202,South Jamaica,south-jamaica,False
+QN1203,Baisley Park,baisley-park,False
+QN1204,Springfield Gardens (North)-Rochdale Village,springfield-gardens-north-rochdale-village,False
+QN1205,St. Albans,st-albans,False
+QN1206,Hollis,hollis,False
+QN1301,Glen Oaks-Floral Park-New Hyde Park,glen-oaks-floral-park-new-hyde-park,False
+QN1302,Bellerose,bellerose,False
+QN1303,Queens Village,queens-village,False
+QN1304,Cambria Heights,cambria-heights,False
+QN1305,Laurelton,laurelton,False
+QN1306,Springfield Gardens (South)-Brookville,springfield-gardens-south-brookville,False
+QN1307,Rosedale,rosedale,False
+QN1371,Montefiore Cemetery,montefiore-cemetery,False
+QN1401,Far Rockaway-Bayswater,far-rockaway-bayswater,False
+QN1402,Rockaway Beach-Arverne-Edgemere,rockaway-beach-arverne-edgemere,False
+QN1403,Breezy Point-Belle Harbor-Rockaway Park-Broad Channel,breezy-point-belle-harbor-rockaway-park-broad-channel,False
+QN1491,Rockaway Community Park,rockaway-community-park,False
+QN8081,LaGuardia Airport,laguardia-airport,False
+QN8191,Flushing Meadows-Corona Park,flushing-meadows-corona-park,False
+QN8291,Forest Park,forest-park,False
+QN8381,John F. Kennedy International Airport,john-f-kennedy-international-airport,False
+QN8491,Jamaica Bay (East),jamaica-bay-east,False
+QN8492,Jacob Riis Park-Fort Tilden-Breezy Point Tip,jacob-riis-park-fort-tilden-breezy-point-tip,False
+SI0101,St. George-New Brighton,st-george-new-brighton,False
+SI0102,Tompkinsville-Stapleton-Clifton-Fox Hills,tompkinsville-stapleton-clifton-fox-hills,False
+SI0103,Rosebank-Shore Acres-Park Hill,rosebank-shore-acres-park-hill,False
+SI0104,West New Brighton-Silver Lake-Grymes Hill,west-new-brighton-silver-lake-grymes-hill,False
+SI0105,Westerleigh-Castleton Corners,westerleigh-castleton-corners,False
+SI0106,Port Richmond,port-richmond,False
+SI0107,Mariner's Harbor-Arlington-Graniteville,mariners-harbor-arlington-graniteville,False
+SI0191,Snug Harbor,snug-harbor,False
+SI0201,Grasmere-Arrochar-South Beach-Dongan Hills,grasmere-arrochar-south-beach-dongan-hills,False
+SI0202,New Dorp-Midland Beach,new-dorp-midland-beach,False
+SI0203,Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights,todt-hill-emerson-hill-lighthouse-hill-manor-heights,False
+SI0204,New Springville-Willowbrook-Bulls Head-Travis,new-springville-willowbrook-bulls-head-travis,False
+SI0291,Freshkills Park (North),freshkills-park-north,False
+SI0301,Oakwood-Richmondtown,oakwood-richmondtown,False
+SI0302,Great Kills-Eltingville,great-kills-eltingville,False
+SI0303,Arden Heights-Rossville,arden-heights-rossville,False
+SI0304,Annadale-Huguenot-Prince's Bay-Woodrow,annadale-huguenot-princes-bay-woodrow,False
+SI0305,Tottenville-Charleston,tottenville-charleston,False
+SI0391,Freshkills Park (South),freshkills-park-south,False
+SI9561,Fort Wadsworth,fort-wadsworth,False
+SI9591,Hoffman & Swinburne Islands,hoffman-swinburne-islands,False
+SI9592,Miller Field,miller-field,False
+SI9593,Great Kills Park,great-kills-park,False

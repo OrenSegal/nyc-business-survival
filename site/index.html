@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYC business survival</title>
+<meta name="description" content="Independent analysis of NYC Open Data: how long licensed businesses last, where losses concentrate, and whether 311 complaints predict closure.">
+<meta property="og:title" content="How long do licensed NYC businesses last?">
+<meta property="og:description" content="About 64 in 100 NYC premises licenses are still active three years after issue. Survival by borough, license type and neighborhood, from NYC Open Data.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://orensegal.github.io/nyc-business-survival/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f9f8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141310" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a city analyst's briefing; calm, exact, every number traceable.
+   IDEA: Scouted's "field ledger": records on warm paper, one ink for what matters.
+   PICTURE: the survivorship trap, two curves that start together and split.
+   COLOUR and TYPE: paper and warm ink, ink-blue accent, red only for "below the city"; Inter, Plex Mono labels.
+   LAYOUT: finding, figures and main chart first; then where, who, the test, the pipeline. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f9f8f5,#141310);--raised:light-dark(#ffffff,#222019);--recess:light-dark(#f1f0ec,#1c1b17);
+ --ink:light-dark(#1f1d19,#f0ede6);--ink2:light-dark(#5e594f,#b9b3a7);--muted:light-dark(#8c867a,#8c867a);
+ --line:light-dark(#e6e4df,#2e2c26);--line2:light-dark(#d8d5cf,#3a372f);
+ --blue:light-dark(#2e4fd9,#6f8ff7);--wash:light-dark(#eef1fb,#1d2340);--red:light-dark(#c42b2b,#eb6263);--mid:light-dark(#e3e0d9,#3a3832);
+ --c1:light-dark(#2e4fd9,#6f8ff7);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2)}
+header .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:56px;flex-wrap:wrap}
+.mark{font-weight:700;letter-spacing:-.4px;color:var(--ink);font-size:16px}
+nav.scroll{display:flex;gap:4px;overflow-x:auto}nav a{flex:none;color:var(--ink2);text-decoration:none;padding:6px 10px;border-radius:10px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--recess);color:var(--ink)}
+.band{padding:clamp(28px,4vw,56px) 0;border-bottom:1px solid var(--line)}
+.label{font:700 11px/1.2 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.05em;color:var(--muted)}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.025em;margin:10px 0 14px;text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;letter-spacing:-.02em;margin:6px 0 10px;text-wrap:balance;max-width:28ch}
+p{max-width:68ch;margin:0 0 12px}.lede{font-size:17px;color:var(--ink2)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.tile{background:var(--recess);border-radius:14px;padding:14px}
+.tile b{display:block;font-size:clamp(24px,3vw,32px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--ink2)}
+.card{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:16px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.tall{min-height:420px}.fig.map{min-height:520px}
+.cap{font-size:13px;color:var(--ink2);margin-top:8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);border-radius:100px;padding:6px 12px;font:500 13px Inter,sans-serif;min-height:36px;cursor:pointer}
+.chip i{width:14px;height:3px;border-radius:2px;display:inline-block}.chip[aria-pressed=false]{opacity:.45}
+.chip:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.badge{display:inline-block;border-radius:100px;padding:2px 9px;font:670 11px Inter,sans-serif;letter-spacing:.3px;background:light-dark(#fbeaea,#3a1d1d);color:var(--red)}
+.ok{background:light-dark(#e7f3ec,#16291e);color:light-dark(#2e7d4f,#5cc28a)}
+table{border-collapse:collapse;width:100%;font-size:14px}th{font:700 11px "IBM Plex Mono",monospace;letter-spacing:.05em;color:var(--muted);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line2)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ci{position:relative;height:16px;min-width:120px}.ci i{position:absolute;top:7px;height:2px;background:var(--ink2);border-radius:2px}.ci b{position:absolute;top:3px;width:10px;height:10px;border-radius:50%;background:var(--blue);margin-left:-5px;box-shadow:0 0 0 2px var(--raised)}.ci u{position:absolute;top:0;bottom:0;width:1px;background:var(--muted)}
+.bar{height:10px;background:var(--recess);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:0 4px 4px 0}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:10px;max-width:260px;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;counter-reset:s}
+.step{background:var(--recess);border-radius:12px;padding:12px;font-size:13px}.step b{display:block;font-size:14px;margin-bottom:4px}
+.verdict{border-left:3px solid var(--blue);padding:4px 0 4px 14px;font-size:17px;font-weight:600;max-width:62ch}
+footer{padding:28px 0 48px;font-size:13px;color:var(--ink2)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:900px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}.fig.map{min-height:420px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:10em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:9.5em;margin-inline-start:-10em;white-space:normal;color:var(--muted);font-size:12px}.stack td.n{text-align:start}}
+@media(prefers-reduced-motion:no-preference){.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.1s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap"><span class="mark">NYC business survival</span>
+<nav class="scroll" aria-label="Sections"><a href="#where">Where</a><a href="#who">Who</a><a href="#map">Map</a><a href="#act">Outreach</a><a href="#complaints">Complaints</a><a href="#pipeline">Pipeline</a><a href="#limits">Limits</a></nav></div></header>
+
+<main>
+<section class="band"><div class="wrap hero">
+ <div>
+  <div class="label" id="asof">NYC OPEN DATA</div>
+  <h1 id="title">How long do licensed NYC businesses last?</h1>
+  <p class="lede" id="lede">Loading the data.</p>
+  <div class="tiles" id="tiles"></div>
+  <p class="cap">An independent analysis of public records, not a City of New York publication.</p>
+ </div>
+ <div class="card"><div class="label">SHARE OF PREMISES LICENSES STILL RUNNING, BY MONTHS SINCE FIRST ISSUED</div>
+  <div class="fig tall" id="f-trap" role="img" aria-label="Two survival curves: one that ignores deleted records and one corrected for them"></div>
+  <p class="cap" id="trap-cap"></p></div>
+</div></section>
+
+<section class="band" id="where"><div class="wrap">
+ <div class="label">WHERE</div><h2 id="where-h">Bronx and Brooklyn lose licenses fastest</h2>
+ <p id="where-p"></p>
+ <div class="legend" id="leg-b" role="group" aria-label="Show or hide boroughs"></div>
+ <div class="card"><div class="fig" id="f-boro" role="img" aria-label="Survival curves by borough"></div></div>
+ <details><summary>Borough table</summary><div class="scroll"><table class="stack" id="t-boro"></table></div></details>
+</div></section>
+
+<section class="band" id="who"><div class="wrap">
+ <div class="label">WHO</div><h2>Some license types lose half their holders in three years</h2>
+ <p>Three-year survival with its 95% interval. The vertical line is the figure for all premises licenses. A type is flagged (red) when its whole interval sits below that line, the rule fixed before the analysis ran. Grey marks the three types that cross the line only after the disclosed category-merger correction; treat them as borderline.</p>
+ <div class="card"><div class="fig tall" id="f-ind" role="img" aria-label="Three-year survival by license type with intervals"></div></div>
+</div></section>
+
+<section class="band" id="map"><div class="wrap">
+ <div class="label">NEIGHBORHOODS</div><h2>Three-year survival against the city figure, by neighborhood</h2>
+ <p>2020 Neighborhood Tabulation Areas, the same geography Scouted uses. Each license is placed by its own point. Neighborhoods with fewer than 150 premises licenses are left grey rather than guessed.</p>
+ <div class="grid2">
+  <div class="card"><div class="fig map" id="f-map" role="img" aria-label="Map of three-year survival by neighborhood"></div><div class="legend" id="leg-map"></div></div>
+  <div><div class="label">LOWEST AND HIGHEST</div><div class="scroll"><table class="stack" id="t-nta"></table></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="act"><div class="wrap">
+ <div class="label">OUTREACH</div><h2>Where pre-renewal outreach would reach the most at-risk licenses</h2>
+ <p>Each row is one license type in one borough, with at least 150 licenses. Ranked by licenses running today times the shortfall against the city's three-year figure. That product is a sizing device for a priority list, not a forecast. This cut was not in the pre-registered plan, so treat it as exploratory.</p>
+ <div class="scroll"><table class="stack" id="t-act"></table></div>
+</div></section>
+
+<section class="band" id="complaints"><div class="wrap">
+ <div class="label">THE TEST</div><h2>311 complaints do not predict which licenses end</h2>
+ <div class="grid2">
+  <div><p id="c-p"></p><p class="verdict" id="verdict"></p></div>
+  <div class="card"><div class="label">RISK RATIO OF A LICENSE ENDING WITHIN TWO YEARS, 95% CI</div><div class="fig" id="f-rr" style="min-height:200px" role="img" aria-label="Risk ratios for business complaints and the placebo"></div>
+  <div class="label" style="margin-top:14px">ENDED WITHIN TWO YEARS, BY 2023 COMPLAINTS AT THE ADDRESS</div><div id="dose"></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="pipeline"><div class="wrap">
+ <div class="label">HOW IT IS BUILT</div><h2>A pipeline that checks itself before it publishes</h2>
+ <div class="steps" id="steps"></div>
+ <div class="grid2" style="margin-top:20px">
+  <div><div class="label">QUARANTINE: ROWS EACH RULE SET ASIDE OR FLAGGED</div><div class="scroll"><table id="t-qa"></table></div></div>
+  <div><div class="label">CHECKS ON THIS RUN</div><ul id="checks"></ul>
+   <p class="cap">The survival curves are plain SQL so the same models run on DuckDB and Databricks. Code, tests and the pre-registered plan: <a href="https://github.com/OrenSegal/nyc-business-survival">github.com/OrenSegal/nyc-business-survival</a>.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+ <div class="label">LIMITS</div><h2>What this can and cannot say</h2>
+ <ul id="limits-l">
+  <li>A license is not a business. Licenses also end when a business moves, changes category or no longer needs one.</li>
+  <li>Some ended licenses have no real end date, so the pull date stands in for it. Survival for them is slightly too high.</li>
+  <li>Older history is deleted, so each age's closure rate comes from 2023 onward. The curves describe recent conditions.</li>
+  <li>311 complaints are matched by parcel. In a large building a complaint may be about another tenant.</li>
+  <li>Still open: a run on Databricks (configured, not yet run), and real closure dates, which accrue from each weekly pull.</li>
+ </ul>
+</div></section>
+</main>
+<footer><div class="wrap">Sources: <a href="https://data.cityofnewyork.us/d/w7w3-xahh">DCWP Issued Licenses</a>, <a href="https://data.cityofnewyork.us/d/erm2-nwe9">311 Service Requests</a>, <a href="https://data.cityofnewyork.us/d/9nt8-h7nd">2020 NTAs</a>. Analysis and code by Oren Segal. Not affiliated with the City of New York.</div></footer>
+<div id="tip" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (v, d = 1) => v == null ? 'n/a' : (v * 100).toFixed(d) + '%';
+const num = v => Number(v).toLocaleString('en-US');
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.append(probe);
+const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };  // resolves light-dark()
+const tip = $('#tip');
+const show = (e, html) => { tip.innerHTML = html; tip.classList.add('on'); const x = Math.min(e.clientX + 14, innerWidth - 270); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; };
+const hide = () => tip.classList.remove('on');
+const BORO = ['Bronx', 'Brooklyn', 'Manhattan', 'Queens', 'Staten Island'];
+let D, GEO, shownBoro = new Set(BORO);
+
+function axes(g, x, y, W, H, m, xlabel) {
+  const ink = css('--muted'), line = css('--line');
+  g.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', d => y(d)).attr('y2', d => y(d)).attr('stroke', line);
+  g.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 8).attr('y', d => y(d) + 4).attr('text-anchor', 'end').attr('fill', ink).attr('font-size', 12).text(d => Math.round(d * 100) + '%');
+  const xt = W < 520 ? [0, 24, 48, 72] : [0, 12, 24, 36, 48, 60, 72];
+  g.append('g').selectAll('text').data(xt).join('text').attr('x', d => x(d)).attr('y', H - m.b + 18).attr('text-anchor', 'middle').attr('fill', ink).attr('font-size', 12).text(d => d);
+  g.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').attr('fill', ink).attr('font-size', 12).text(xlabel);
+}
+
+function curves(el, series, opts = {}) {
+  const box = $(el), W = box.clientWidth, H = box.clientHeight, m = {l: 44, r: opts.r ?? 130, t: 12, b: 36};
+  if (W < 520) m.r = 16;
+  box.innerHTML = '';
+  const svg = d3.select(box).append('svg'), x = d3.scaleLinear([0, 72], [m.l, W - m.r]), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+  axes(svg, x, y, W, H, m, 'months since first issued');
+  if (opts.mark) svg.append('line').attr('x1', x(opts.mark)).attr('x2', x(opts.mark)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', css('--line2'));
+  const line = d3.line().x(d => x(d[0])).y(d => y(d[1])).curve(d3.curveStepAfter);
+  const area = d3.area().x(d => x(d[0])).y0(d => y(d[2])).y1(d => y(d[3])).curve(d3.curveStepAfter).defined(d => d[2] != null);
+  for (const s of series) {
+    if (s.band) svg.append('path').attr('d', area(s.pts)).attr('fill', s.color).attr('opacity', .12);
+    const p = svg.append('path').attr('d', line(s.pts)).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', s.w ?? 2).attr('stroke-linejoin', 'round').attr('class', 'draw');
+    p.style('--len', p.node().getTotalLength());
+    if (s.label) {
+      const last = s.pts[s.pts.length - 1], wide = W >= 520;
+      svg.append('circle').attr('cx', x(last[0])).attr('cy', y(last[1])).attr('r', 4).attr('fill', s.color).attr('stroke', css('--raised')).attr('stroke-width', 2);
+      svg.append('text').attr('x', x(last[0]) + (wide ? 8 : -8)).attr('y', y(last[1]) + (wide ? 4 + (s.dy ?? 0) : (s.dy ?? 0) < 0 ? -16 : 18)).attr('text-anchor', wide ? 'start' : 'end').attr('fill', css('--ink')).attr('font-size', wide ? 13 : 11).text(s.label);
+    }
+  }
+  const cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', css('--ink2')).attr('opacity', 0);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('pointermove', e => {
+      const mo = Math.max(0, Math.min(72, Math.round(x.invert(d3.pointer(e)[0]))));
+      cross.attr('x1', x(mo)).attr('x2', x(mo)).attr('opacity', .5);
+      const rows = series.map(s => { const p = s.pts.find(d => d[0] === mo); return p ? `<div>${esc(s.name)}: <b>${pct(p[1])}</b>${p[2] != null ? ` <span style="opacity:.7">(${pct(p[2])} to ${pct(p[3])})</span>` : ''}</div>` : ''; }).join('');
+      show(e, `<b>${mo} months</b>${rows}`);
+    }).on('pointerleave', () => { cross.attr('opacity', 0); hide(); });
+}
+
+function drawTrap() {
+  const c = D.curves, all = D.all.find(r => r.name === 'Premises');
+  curves('#f-trap', [
+    {name: 'Ignoring deleted records', pts: c.naive, color: css('--muted'), label: 'Ignoring deleted records', dy: -6},
+    {name: 'Corrected (delayed entry)', pts: c.Premises, color: css('--blue'), band: true, w: 2.5, label: 'Corrected', dy: 6},
+  ], {mark: 36, r: 170});
+}
+
+function drawBoro() {
+  const cols = [css('--c1'), css('--c2'), css('--c3'), css('--c4'), css('--c5')];
+  const series = BORO.filter(b => shownBoro.has(b)).map(b => ({name: b, pts: D.curves['borough:' + b], color: cols[BORO.indexOf(b)]}));
+  series.unshift({name: 'All premises', pts: D.curves.Premises, color: css('--ink'), w: 1.5, label: 'All boroughs'});
+  curves('#f-boro', series, {mark: 36, r: 110});
+  $('#leg-b').innerHTML = BORO.map((b, i) => `<button class="chip" aria-pressed="${shownBoro.has(b)}" data-b="${esc(b)}"><i style="background:${cols[i]}"></i>${esc(b)}</button>`).join('');
+}
+
+function drawInd() {
+  const FLIPS = new Set((D.facts.deviation?.flips ?? []).map(t => t.replace(/ \(.*\)$/, '')));
+  const box = $('#f-ind'), rows = D.industries.slice().sort((a, b) => (a.s36 ?? 2) - (b.s36 ?? 2));
+  const W = box.clientWidth, rh = 24, m = {l: W < 520 ? 130 : 250, r: 20, t: 8, b: 30}, H = m.t + m.b + rows.length * rh;
+  box.style.minHeight = H + 'px'; box.innerHTML = '';
+  const svg = d3.select(box).append('svg'), x = d3.scaleLinear([0, 1], [m.l, W - m.r]), bench = D.all.find(r => r.name === 'Premises').s36;
+  svg.append('g').selectAll('line').data([0, .25, .5, .75, 1]).join('line').attr('x1', d => x(d)).attr('x2', d => x(d)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', css('--line'));
+  svg.append('g').selectAll('text').data([0, .25, .5, .75, 1]).join('text').attr('x', d => x(d)).attr('y', H - 10).attr('text-anchor', 'middle').attr('fill', css('--muted')).attr('font-size', 12).text(d => d * 100 + '%');
+  svg.append('line').attr('x1', x(bench)).attr('x2', x(bench)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', css('--ink')).attr('stroke-width', 1.5);
+  rows.forEach((r, i) => {
+    const yy = m.t + i * rh + rh / 2, g = svg.append('g');
+    const name = W < 520 && r.name.length > 18 ? r.name.slice(0, 17) + '…' : r.name;
+    g.append('text').attr('x', m.l - 10).attr('y', yy + 4).attr('text-anchor', 'end').attr('fill', css('--ink')).attr('font-size', 13).text(name);
+    if (r.s36 == null) { g.append('text').attr('x', m.l + 6).attr('y', yy + 4).attr('fill', css('--muted')).attr('font-size', 12).text('too new to tell'); return; }
+    const borderline = FLIPS.has(r.name), col = borderline ? css('--muted') : r.high_loss ? css('--red') : css('--blue');
+    g.append('line').attr('x1', x(r.lo36)).attr('x2', x(r.hi36)).attr('y1', yy).attr('y2', yy).attr('stroke', col).attr('stroke-width', 2).attr('stroke-linecap', 'round');
+    g.append('circle').attr('cx', x(r.s36)).attr('cy', yy).attr('r', 5).attr('fill', col).attr('stroke', css('--raised')).attr('stroke-width', 2);
+    g.append('rect').attr('x', 0).attr('y', yy - rh / 2).attr('width', W).attr('height', rh).attr('fill', 'transparent')
+      .on('pointermove', e => show(e, `<b>${esc(r.name)}</b><div>${num(r.licenses)} licenses</div><div>3 years: <b>${pct(r.s36)}</b> (${pct(r.lo36)} to ${pct(r.hi36)})</div><div>1 year ${pct(r.s12)}, 5 years ${pct(r.s60)}</div>${borderline ? '<div>Borderline: below the line only after the disclosed plan deviation</div>' : r.high_loss ? '<div>High loss</div>' : ''}`)).on('pointerleave', hide);
+  });
+  svg.append('text').attr('x', x(bench) + 6).attr('y', m.t + 10).attr('fill', css('--ink')).attr('font-size', 12).text(`All premises ${pct(bench)}`);
+}
+
+function bins(bench) { return [[-1, -.10], [-.10, -.04], [-.04, .04], [.04, .10], [.10, 1]]; }
+function drawMap() {
+  const box = $('#f-map'), W = box.clientWidth, H = box.clientHeight, bench = D.all.find(r => r.name === 'Premises').s36;
+  const byCode = new Map(D.nta.map(r => [r.name, r]));
+  const ramp = [css('--red'), d3.interpolateLab(css('--red'), css('--mid'))(.55), css('--mid'), d3.interpolateLab(css('--blue'), css('--mid'))(.55), css('--blue')];
+  const B = bins(bench), cls = gap => B.findIndex(([a, b]) => gap >= a && gap < b);
+  box.innerHTML = '';
+  const proj = d3.geoMercator().fitSize([W, H], GEO), path = d3.geoPath(proj);
+  d3.select(box).append('svg').selectAll('path').data(GEO.features).join('path').attr('d', path)
+    .attr('fill', f => { const r = byCode.get(f.properties.code); return r ? ramp[cls(r.s36 - bench)] : css('--recess'); })
+    .attr('stroke', css('--bg')).attr('stroke-width', .6)
+    .on('pointermove', (e, f) => { const r = byCode.get(f.properties.code); show(e, `<b>${esc(f.properties.name)}</b><div>${esc(f.properties.borough)}</div>` + (r ? `<div>3 years: <b>${pct(r.s36)}</b> (${pct(r.lo36)} to ${pct(r.hi36)})</div><div>${num(r.licenses)} premises licenses</div>` : '<div>Fewer than 150 licenses</div>')); })
+    .on('pointerleave', hide);
+  const names = ['10+ pts below city', '4-10 below', 'within 4 pts', '4-10 above', '10+ above'];
+  $('#leg-map').innerHTML = names.map((n, i) => `<span class="chip" style="cursor:default"><i style="background:${ramp[i]};height:10px;width:10px;border-radius:3px"></i>${n}</span>`).join('') + `<span class="chip" style="cursor:default"><i style="background:${css('--recess')};height:10px;width:10px;border-radius:3px;outline:1px solid ${css('--line2')}"></i>too few</span>`;
+}
+
+function tables() {
+  const bench = D.all.find(r => r.name === 'Premises');
+  $('#t-boro').innerHTML = '<thead><tr><th>Borough</th><th class="n">Licenses</th><th class="n">1 year</th><th class="n">3 years (95% CI)</th><th class="n">5 years</th></tr></thead><tbody>' +
+    D.boroughs.slice().sort((a, b) => a.s36 - b.s36).map(r => `<tr><td>${esc(r.name)} ${r.high_loss ? '<span class="badge">high loss</span>' : ''}</td><td class="n">${num(r.licenses)}</td><td class="n">${pct(r.s12)}</td><td class="n">${pct(r.s36)} (${pct(r.lo36)} to ${pct(r.hi36)})</td><td class="n">${pct(r.s60)}</td></tr>`).join('') + '</tbody>';
+  const nta = D.nta.slice().sort((a, b) => a.s36 - b.s36), pick = [...nta.slice(0, 6), ...nta.slice(-4)];
+  $('#t-nta').innerHTML = '<thead><tr><th>Neighborhood</th><th class="n">Licenses</th><th class="n">3 years (95% CI)</th></tr></thead><tbody>' +
+    pick.map((r, i) => `<tr${i === 6 ? ' style="border-top:2px solid var(--line2)"' : ''}><td>${esc(r.label)}</td><td class="n">${num(r.licenses)}</td><td class="n">${pct(r.s36)} (${pct(r.lo36)} to ${pct(r.hi36)})</td></tr>`).join('') + '</tbody>';
+  const seg = D.segments.filter(r => r.high_loss).map(r => ({...r, size: r.running * (bench.s36 - r.s36)})).sort((a, b) => b.size - a.size).slice(0, 12);
+  const sc = d3.scaleLinear([0.3, 0.8], [0, 100]).clamp(true);
+  $('#t-act').innerHTML = '<thead><tr><th>License type and borough</th><th class="n">Running now</th><th>3-year survival, 95% CI</th><th class="n">Below city</th><th class="n">Size</th></tr></thead><tbody>' +
+    seg.map(r => { const [t, b] = r.name.split(' | '); return `<tr><td>${esc(t)}, ${esc(b)}</td><td class="n">${num(r.running)}</td><td><div class="ci" title="${pct(r.s36)}"><u style="left:${sc(bench.s36)}%"></u><i style="left:${sc(r.lo36)}%;width:${sc(r.hi36) - sc(r.lo36)}%"></i><b style="left:${sc(r.s36)}%"></b></div><span class="cap">${pct(r.s36)} (${pct(r.lo36)} to ${pct(r.hi36)})</span></td><td class="n">${((bench.s36 - r.s36) * 100).toFixed(1)} pts</td><td class="n">${Math.round(r.size)}</td></tr>`; }).join('') + '</tbody>';
+  $('#t-qa').innerHTML = '<thead><tr><th>Rule</th><th>Action</th><th class="n">Rows</th></tr></thead><tbody>' +
+    D.qa.map(r => `<tr><td>${esc(r.rule.replaceAll('_', ' '))}${r.source === '311' ? ' (311)' : ''}</td><td><span class="badge ${r.action === 'flag' ? 'ok' : ''}">${esc(r.action)}</span></td><td class="n">${num(r.rows_caught)}</td></tr>`).join('') + '</tbody>';
+}
+
+function complaints() {
+  const c = D.facts.complaints, box = $('#f-rr'), W = box.clientWidth, H = box.clientHeight, m = {l: W < 520 ? 110 : 190, r: 20, t: 10, b: 30};
+  box.innerHTML = '';
+  const svg = d3.select(box).append('svg'), x = d3.scaleLinear([0.8, 1.4], [m.l, W - m.r]);
+  for (const [v, t] of [[1, 'no difference'], [1.25, 'rule: 1.25']]) {
+    svg.append('line').attr('x1', x(v)).attr('x2', x(v)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', v === 1 ? css('--ink') : css('--line2'));
+    svg.append('text').attr('x', x(v)).attr('y', H - 10).attr('text-anchor', 'middle').attr('fill', css('--muted')).attr('font-size', 12).text(t);
+  }
+  [['Business complaints', c.rr, css('--blue')], ['Placebo: heat complaints', c.placebo_rr, css('--muted')]].forEach(([n, [r, lo, hi], col], i) => {
+    const yy = m.t + 30 + i * 60;
+    svg.append('text').attr('x', m.l - 10).attr('y', yy + 4).attr('text-anchor', 'end').attr('fill', css('--ink')).attr('font-size', 13).text(n);
+    svg.append('line').attr('x1', x(lo)).attr('x2', x(hi)).attr('y1', yy).attr('y2', yy).attr('stroke', col).attr('stroke-width', 2).attr('stroke-linecap', 'round');
+    svg.append('circle').attr('cx', x(r)).attr('cy', yy).attr('r', 6).attr('fill', col).attr('stroke', css('--raised')).attr('stroke-width', 2);
+    svg.append('text').attr('x', x(r)).attr('y', yy - 12).attr('text-anchor', 'middle').attr('fill', css('--ink')).attr('font-size', 12).text(`${r.toFixed(2)} (${lo.toFixed(2)} to ${hi.toFixed(2)})`);
+  });
+  const mx = Math.max(...c.dose.map(d => d.ended));
+  $('#dose').innerHTML = c.dose.map(d => `<div style="display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:14px"><span>${esc(d.complaints)} <span class="cap">(${num(d.licenses)})</span></span><div class="bar"><i style="width:${(d.ended / mx * 100).toFixed(1)}%"></i></div><span class="n" style="text-align:right">${pct(d.ended)}</span></div>`).join('');
+}
+
+function text() {
+  const f = D.facts, all = D.all.find(r => r.name === 'Premises'), c = f.complaints, low = D.boroughs.filter(r => r.high_loss).map(r => r.name);
+  $('#asof').textContent = `NYC OPEN DATA · LICENSES PULLED ${f.pulled_on}`;
+  $('#title').textContent = `About ${Math.round(all.s36 * 100)} in 100 NYC premises licenses are still active three years after issue`;
+  $('#lede').textContent = `The city's license file quietly drops businesses that closed before 2023. Counted naively it says ${pct(f.naive_36, 0)} last three years. Corrected for the missing records, the answer is ${pct(all.s36)}.`;
+  $('#tiles').innerHTML = [[pct(all.s36), `still licensed at 3 years (${pct(all.lo36)} to ${pct(all.hi36)})`], [pct(f.naive_36), 'what a naive count would claim'], [c.rr[0].toFixed(2), 'risk ratio for 311 complaints: no signal']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#trap-cap').textContent = `Both curves use the same ${num(all.licenses)} premises licenses. The grey one treats every license as if it had been watched since it was issued; the blue one only counts the time each license could actually be seen. Shaded: 95% interval.`;
+  $('#where-p').textContent = `Three years after first issue, ${low.join(' and ')} sit below the city line; Staten Island and Manhattan hold their licenses longest. Hover for exact values at any month.`;
+  $('#c-p').textContent = `Of ${num(c.cohort)} premises licenses running on 1 January 2024, ${num(c.exposed)} had a commercial noise, consumer or food complaint at their address in 2023. Within the same license type and borough, they ended at the same rate over the next two years as those without. Heat complaints in the same building, a landlord problem, did slightly better as a predictor, which points to the building or block, not the business.`;
+  $('#verdict').textContent = c.verdict;
+  const st = [['Ingest', 'dlt pulls three Socrata datasets to parquet, outside the warehouse'], ['Stage', 'types and names; PII tagged once'], ['Quarantine', `${D.qa.length} rules set rows aside and count them`], ['Model', 'star schema: license spells fact, four dimensions'], ['Estimate', 'Kaplan-Meier with delayed entry in SQL'], ['Publish', 'aggregates only, no cell under 150; this page and a Scouted feed']];
+  $('#steps').innerHTML = st.map(([b, t]) => `<div class="step"><b>${b}</b>${esc(t)}</div>`).join('');
+  const dbt = f.dbt ? `${f.dbt.tests_passed} dbt tests pass, one of them a unit test of the survival SQL against hand-computed values` : 'dbt tests pass';
+  $('#checks').innerHTML = [dbt, f.check.replace('SQL against lifelines', 'The SQL survival curves match the lifelines library'), `Business-level survival (a business ends with its last license): ${pct(f.business_36[0])} at 3 years`, `Without the ${num(f.n_imputed)} licenses that lack a real end date: ${pct(f.no_imputed_36[0])}`, `Plan deviation, disclosed: ${num(f.deviation.conversions)} licenses closed by a category merger count as still running`].map(t => `<li>${esc(t)}</li>`).join('');
+}
+
+function drawAll() { if (!D) return; drawTrap(); drawBoro(); drawInd(); drawMap(); complaints(); }
+Promise.all([fetch('data/site.json').then(r => r.json()), fetch('data/nta2020.geojson').then(r => r.json())]).then(([d, g]) => {
+  D = d; GEO = g; text(); tables(); drawAll();
+  const ro = new ResizeObserver(() => drawAll()); ['#f-trap', '#f-boro', '#f-map'].forEach(s => ro.observe($(s)));
+  $('#leg-b').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; const k = b.dataset.b; shownBoro.has(k) ? shownBoro.delete(k) : shownBoro.add(k); drawBoro(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+  const mo = new MutationObserver(drawAll); mo.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+}).catch(err => { $('#lede').textContent = 'The data files did not load: ' + err.message; });
+}
+</script>
+</body>
+</html>

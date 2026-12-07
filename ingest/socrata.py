@@ -13,6 +13,7 @@ Set SOCRATA_APP_TOKEN to get higher rate limits (optional).
 
 import argparse
 import datetime as dt
+import json
 import os
 
 import dlt
@@ -52,6 +53,15 @@ def licenses(pulled_on: str):
         yield [{**row, "pulled_on": pulled_on} for row in rows]
 
 
+@dlt.resource(name="nta2020", write_disposition="replace")
+def nta2020():
+    # 2020 Neighborhood Tabulation Areas, the same 262 polygons Scouted keys neighborhoods on.
+    # Geometry stays GeoJSON text so both warehouses parse it with their own spatial functions.
+    for rows in pages("9nt8-h7nd", {"$order": "nta2020"}):
+        yield [{k: row.get(k) for k in ("nta2020", "ntaname", "boroname", "ntatype", "cdta2020")}
+               | {"geom_geojson": json.dumps(row["the_geom"])} for row in rows]
+
+
 @dlt.resource(name="complaints_311", write_disposition="append", primary_key="unique_key", columns={"created_date": {"data_type": "text"}})
 def complaints_311(
     end: str,
@@ -66,7 +76,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--start", default="2023-01-01")
     p.add_argument("--end", default="2024-01-01")
-    p.add_argument("--only", choices=["licenses", "complaints_311"])
+    p.add_argument("--only", choices=["licenses", "nta2020", "complaints_311"])
     a = p.parse_args()
 
     pipeline = dlt.pipeline(
@@ -76,6 +86,8 @@ def main():
     )
     if a.only in (None, "licenses"):
         print(pipeline.run(licenses(dt.date.today().isoformat()), loader_file_format="parquet"))
+    if a.only in (None, "nta2020"):
+        print(pipeline.run(nta2020(), loader_file_format="parquet"))
     if a.only in (None, "complaints_311"):
         # One load per month: small offsets, and the incremental cursor is saved after each month,
         # so a rerun after a Socrata 503 resumes where it stopped instead of starting over.

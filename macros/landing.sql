@@ -11,3 +11,14 @@
 {% macro to_date(col) -%}
   try_cast(substr({{ col }}, 1, 10) as date)
 {%- endmacro %}
+
+{#- Point-in-polygon, the second adapter difference. Databricks uses its built-in ST functions (not yet run). -#}
+{% macro geom_from_geojson(col) -%}
+  {%- if target.type == 'duckdb' -%} ST_GeomFromGeoJSON({{ col }})
+  {%- else -%} st_geomfromgeojson({{ col }}) {%- endif -%}
+{%- endmacro %}
+
+{% macro point_in(geom, lon, lat) -%}
+  {%- if target.type == 'duckdb' -%} ST_Contains({{ geom }}, ST_Point({{ lon }}, {{ lat }}))
+  {%- else -%} st_contains({{ geom }}, st_point({{ lon }}, {{ lat }})) {%- endif -%}
+{%- endmacro %}

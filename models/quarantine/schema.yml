@@ -23,3 +23,11 @@ models:
     description: 311 rows set aside, with the rule that caught them.
   - name: qa_summary
     description: Rows caught per rule. Zero-count rules do not appear.
+  - name: qa_license_geo_issues
+    description: Premises licenses whose point is missing, falls outside every 2020 neighborhood, or lands in another borough.
+    columns:
+      - name: rule
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['premises_point_missing', 'point_not_in_any_nta', 'nta_borough_disagrees']

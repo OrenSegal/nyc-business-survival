@@ -39,5 +39,7 @@ con.sql(f"""
         where c.bbl in (select bbl from sample) or c.unique_key like '%77'
     ) to 'fixtures/complaints_311/sample.parquet' (format parquet)
 """)
-for t in ("licenses", "complaints_311"):
+# Public boundary file, no PII: copied whole so the spatial join runs in CI.
+con.sql(f"copy (select * from read_parquet('{LANDING}/nta2020/*.parquet')) to 'fixtures/nta2020/sample.parquet' (format parquet)")
+for t in ("licenses", "complaints_311", "nta2020"):
     print(t, con.sql(f"select count(*) from 'fixtures/{t}/sample.parquet'").fetchall()[0][0])

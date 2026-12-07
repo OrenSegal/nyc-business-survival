@@ -6,6 +6,7 @@ checks and the complaints test, and write analysis/results.md.
 """
 
 import argparse
+import json
 import math
 from pathlib import Path
 
@@ -85,6 +86,7 @@ def main():
     a = p.parse_args()
 
     con = duckdb.connect(a.db, read_only=True)
+    con.sql("install spatial; load spatial")  # NTA polygons for the site map
     spells = con.sql("""
         select f.*, i.industry, l.borough, b.business_unique_id
         from main_marts.fct_license_spells f
@@ -245,9 +247,157 @@ def main():
     rr2, lo2, hi2 = mantel_haenszel(lm[~lm.end_date_imputed], "is_exposed")
     out += ["", f"Without licenses that have no real end date: risk ratio {rr2:.2f} ({lo2:.2f} to {hi2:.2f})."]
 
+    dose = [{"complaints": str(d), "licenses": int(len(g)), "ended": float(g.ended_in_window.mean())}
+            for d, g in lm.groupby("dose", observed=True)]
+    export_site(con, naive, pulled, {
+        "pulled_on": str(pulled), "staged": int(staged), "spells": int(len(spells)),
+        "naive_36": naive_36, "business_36": b36, "no_imputed_36": c36, "n_imputed": int(prem.end_date_imputed.sum()),
+        "check": check_lines[0],
+        "deviation": {"conversions": int(conv.sum()), "all_registered": reg_all[0], "electronics_registered": reg_elec[0], "flips": flips},
+        "complaints": {"cohort": int(len(lm)), "exposed": int(lm.is_exposed.sum()), "placebo_exposed": int(lm.is_placebo_exposed.sum()),
+                       "risk_exposed": float(exp_risk), "risk_unexposed": float(unexp_risk),
+                       "rr": [rr, lo, hi], "placebo_rr": [prr, plo, phi], "rr_no_imputed": [rr2, lo2, hi2],
+                       "rule": [bool(c1), bool(c2), bool(c3)], "verdict": verdict, "dose": dose},
+    })
     (ROOT / "analysis" / "results.md").write_text("\n".join(out) + "\n")
     chart(con, ROOT / "charts" / "survival_by_borough.png")
     print("wrote analysis/results.md and charts/survival_by_borough.png")
+
+
+MIN_CELL = 150  # same as dbt var min_segment_licenses: nothing smaller is published
+
+
+def og_card(data: dict, out: Path):
+    """The 1200x630 link-preview image: the headline and the two curves, from the same data."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    bg, ink, muted, blue = "#f9f8f5", "#1f1d19", "#8a857a", "#2e4fd9"
+    fig = plt.figure(figsize=(12, 6.3), dpi=100, facecolor=bg)
+    s36 = next(r["s36"] for r in data["all"] if r["name"] == "Premises")
+    fig.text(.06, .82, f"About {round(s36 * 100)} in 100 NYC premises licenses", fontsize=34, weight="bold", color=ink)
+    fig.text(.06, .73, "are still active three years after issue", fontsize=34, weight="bold", color=ink)
+    fig.text(.06, .64, f"A naive count says {data['facts']['naive_36'] * 100:.0f}%. Survival by borough, license type and neighborhood.",
+             fontsize=17, color=muted)
+    ax = fig.add_axes([.06, .1, .88, .46], facecolor=bg)
+    for key, col, label in (("naive", muted, "Ignoring deleted records"), ("Premises", blue, "Corrected")):
+        pts = data["curves"][key]
+        ax.step([p[0] for p in pts], [p[1] for p in pts], where="post", color=col, lw=3.5)
+        ax.text(pts[-1][0] + 1, pts[-1][1], label, color=ink, fontsize=15, va="center")
+    ax.set(xlim=(0, 90), ylim=(0, 1.02))
+    ax.axis("off")
+    fig.savefig(out, facecolor=bg)
+    plt.close(fig)
+
+
+def export_site(con, naive: pd.DataFrame, pulled, facts: dict):
+    """Aggregates only, for site/ and the Scouted feed. No license rows, no cell under MIN_CELL."""
+    summ = con.sql("select * from main_marts.mart_survival_summary").df()
+    curve = con.sql("select * from main_marts.mart_survival_curve").df()
+    f = con.sql("""select f.*, i.industry, l.borough, l.nta2020, l.nta2020_name, m.scouted_slug
+                   from main_marts.fct_license_spells f
+                   join main_marts.dim_industry i using (industry_key)
+                   join main_marts.dim_location l using (location_key)
+                   left join main.scouted_neighborhoods m on m.nta2020 = l.nta2020
+                   where f.license_type = 'Premises'""").df()
+    running = ~f.is_event & (f.end_date == pd.Timestamp(pulled))
+
+    def counts(col, name):
+        g = f[f[col] == name] if col else f
+        return int(len(g)), int(running[g.index].sum())
+
+    col_of = {"borough": "borough", "industry": "industry", "nta2020": "nta2020",
+              "scouted_neighborhood": "scouted_slug", "industry_borough": None}
+
+    def groups(gt):
+        rows = []
+        for gn, g in summ[summ.group_type == gt].groupby("group_name"):
+            h = {int(r.months): r for r in g.itertuples()}
+            if gt == "industry_borough":
+                ind, bor = gn.split(" | ")
+                sub = f[(f.industry == ind) & (f.borough == bor)]
+                n, run = int(len(sub)), int(running[sub.index].sum())
+            elif gt == "all":
+                n, run = counts(None, None)
+            else:
+                n, run = counts(col_of[gt], gn)
+            assert n >= MIN_CELL, f"{gt} {gn} has {n} licenses, under the publishing floor"
+            num = lambda v: None if pd.isna(v) else round(float(v), 4)
+            rows.append({"name": gn, "licenses": n, "running": run,
+                         "s12": num(h[12].survival), "s36": num(h[36].survival),
+                         "lo36": num(h[36].ci_low), "hi36": num(h[36].ci_high), "s60": num(h[60].survival),
+                         "high_loss": bool(h[36].is_high_loss) if not pd.isna(h[36].is_high_loss) else False})
+        return rows
+
+    def monthly(gt, gn):
+        c = curve[(curve.group_type == gt) & (curve.group_name == gn)].sort_values("day")
+        last = int(c.last_exit_day.iloc[0])
+        pts = []
+        for m in range(0, 73):
+            d = round(m * 30.4375)
+            if d > last:
+                break
+            prev = c[c.day <= d]
+            if prev.empty:
+                pts.append([m, 1.0, None, None])
+            else:
+                r = prev.iloc[-1]
+                pts.append([m, round(float(r.survival), 4),
+                            None if pd.isna(r.ci_low) else round(float(r.ci_low), 4),
+                            None if pd.isna(r.ci_high) else round(float(r.ci_high), 4)])
+        return pts
+
+    kmf = KaplanMeierFitter().fit(naive.exit_day, naive.is_event.astype(bool))
+    naive_curve = [[m, round(float(kmf.survival_function_at_times(round(m * 30.4375)).iloc[0]), 4), None, None]
+                   for m in range(0, 73)]
+
+    industries = groups("industry")
+    bench = next(r["s36"] for r in groups("all") if r["name"] == "Premises")
+    segments = groups("industry_borough")
+    for r in segments:  # exploratory: the pre-registered flag covers industries and boroughs only
+        r["high_loss"] = r["hi36"] is not None and r["hi36"] < bench
+    data = {
+        "facts": facts,
+        "all": groups("all"),
+        "boroughs": groups("borough"),
+        "industries": industries,
+        "segments": segments,
+        "nta": groups("nta2020"),
+        "qa": con.sql("select source, rule, action, rows_caught from main_quarantine.qa_summary order by rows_caught desc").df().to_dict("records"),
+        "curves": {"Premises": monthly("all", "Premises"), "naive": naive_curve,
+                   **{f"borough:{b}": monthly("borough", b) for b in summ[summ.group_type == "borough"].group_name.unique()},
+                   **{f"industry:{i['name']}": monthly("industry", i["name"]) for i in industries}},
+    }
+    names = dict(con.sql("select nta2020, nta_name from main_staging.stg_dcp__nta2020").fetchall())
+    for r in data["nta"]:
+        r["label"] = names.get(r["name"], r["name"])
+    run_results = ROOT / "target" / "run_results.json"
+    if run_results.exists():
+        res = json.loads(run_results.read_text())["results"]
+        data["facts"]["dbt"] = {"tests_passed": sum(1 for r in res if r["unique_id"].startswith(("test.", "unit_test.")) and r["status"] == "pass"),
+                                "nodes": len(res)}
+    site = ROOT / "site" / "data"
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "site.json").write_text(json.dumps(data, separators=(",", ":"), default=float))
+    og_card(data, ROOT / "site" / "og.png")
+    geo = con.sql("""select nta2020, nta_name, borough, ST_AsGeoJSON(ST_ReducePrecision(ST_SimplifyPreserveTopology(
+                         ST_GeomFromGeoJSON(geom_geojson), 0.0004), 0.00001)) as g
+                     from main_staging.stg_dcp__nta2020""").fetchall()
+    (site / "nta2020.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"code": c, "name": n, "borough": b}, "geometry": json.loads(g)} for c, n, b, g in geo]},
+        separators=(",", ":")))
+
+    # Scouted feed: one row per Scouted neighborhood with enough licenses, joinable on neighborhoods.slug.
+    feed = [{"scouted_slug": r["name"], "premises_licenses": r["licenses"], "running_now": r["running"],
+             "survival_12m": r["s12"], "survival_36m": r["s36"], "ci_low_36m": r["lo36"], "ci_high_36m": r["hi36"],
+             "survival_60m": r["s60"]} for r in groups("scouted_neighborhood")]
+    out = ROOT / "exports" / "scouted"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "neighborhood_business_survival.json").write_text(json.dumps({
+        "as_of": str(pulled), "city_id": "nyc",
+        "source": "NYC DCWP Issued Licenses (w7w3-xahh), 2020 NTAs (9nt8-h7nd); github.com/OrenSegal/nyc-business-survival",
+        "method": "Kaplan-Meier with delayed entry from 2022-12-30; premises licenses; 95% log-log Greenwood intervals",
+        "min_licenses": MIN_CELL, "rows": feed}, indent=1))
 
 
 def chart(con, path: Path):

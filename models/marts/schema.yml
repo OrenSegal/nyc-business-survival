@@ -62,14 +62,57 @@ models:
         data_tests: [unique, not_null]
 
   - name: mart_survival_curve
-    description: Kaplan-Meier survival with delayed entry, one row per group and day with at least one ending.
+    description: >
+      Kaplan-Meier survival with delayed entry, one row per group and day with at least one
+      ending. Published (site and Scouted export), so its shape is a contract.
+    config:
+      contract: {enforced: true}
     columns:
-      - name: survival
-        data_tests: [not_null]
+      - {name: group_type, data_type: string, constraints: [{type: not_null}]}
+      - {name: group_name, data_type: string, constraints: [{type: not_null}]}
+      - {name: day, data_type: bigint, description: Days since first issuance.}
+      - {name: first_entry_day, data_type: bigint}
+      - {name: last_exit_day, data_type: bigint}
+      - {name: n_at_risk, data_type: bigint}
+      - {name: n_events, data_type: bigint}
+      - {name: survival, data_type: double, data_tests: [not_null]}
+      - {name: ci_low, data_type: double}
+      - {name: ci_high, data_type: double}
   - name: mart_survival_summary
-    description: Survival at 12, 36 and 60 months per group, with the pre-registered high-loss flag.
+    description: >
+      Survival at 12, 36 and 60 months per group, with the pre-registered high-loss flag.
+      Survival is null when nobody in the group was at risk on the horizon day.
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: group_type, data_type: string}
+      - {name: group_name, data_type: string}
+      - {name: months, data_type: integer}
+      - {name: survival, data_type: double}
+      - {name: ci_low, data_type: double}
+      - {name: ci_high, data_type: double}
+      - {name: n_at_risk_last_event, data_type: bigint}
+      - {name: all_premises_survival, data_type: double}
+      - {name: is_high_loss, data_type: boolean}
   - name: mart_complaint_landmark
     description: >
       Landmark cohort for the complaints question. Premises licenses with a valid parcel, issued
       by 2023-01-01 and running on 2024-01-01; complaints at the parcel in 2023; ended by 2026-01-01.
       No parcel id or address is published here.
+
+exposures:
+  - name: survival_dashboard
+    type: dashboard
+    label: NYC licensed business survival (site/)
+    maturity: medium
+    url: https://github.com/OrenSegal/nyc-business-survival/tree/main/site
+    description: >
+      Static page built by analysis/export_site.py from these marts. Publishes aggregates only;
+      no cell smaller than min_segment_licenses.
+    depends_on:
+      - ref('mart_survival_curve')
+      - ref('mart_survival_summary')
+      - ref('mart_complaint_landmark')
+      - ref('qa_summary')
+    owner:
+      name: Oren Segal

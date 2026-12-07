@@ -20,7 +20,10 @@ License rows staged: 74,928. Spells kept: 74,064.
 | licenses | premises_outside_nyc_or_no_borough | flag | 8,496 |
 | licenses | premises_missing_or_invalid_bbl | flag | 1,825 |
 | licenses | closed_by_category_conversion | flag | 985 |
+| licenses | premises_point_missing | flag | 638 |
+| licenses | point_not_in_any_nta | flag | 81 |
 | licenses | point_outside_nyc | flag | 62 |
+| licenses | nta_borough_disagrees | flag | 46 |
 | licenses | borough_disagrees_with_bbl | flag | 23 |
 
 ## Part 1: survival by industry and borough
@@ -45,7 +48,7 @@ Kaplan-Meier with delayed entry. 'High loss' means the upper end of the 36-month
 | Pedicab Business | 343 | 47.4% | 22.1% (17.3% to 27.2%) | 3.3% | yes |
 | Dealer In Products For The Disabled | 2,565 | 89.9% | 53.1% (49.6% to 56.5%) | 34.3% | yes |
 | Employment Agency | 360 | 87.0% | 53.7% (44.4% to 62.2%) | 41.7% | yes |
-| Pawnbroker | 389 | 67.9% | 54.1% (44.2% to 62.9%) | 44.6% | yes |
+| Pawnbroker | 389 | 67.9% | 54.1% (44.3% to 62.9%) | 44.6% | yes |
 | Stoop Line Stand | 2,856 | 89.6% | 54.2% (51.0% to 57.3%) | 36.8% | yes |
 | Secondhand Dealer - Auto | 693 | 85.6% | 56.6% (48.9% to 63.6%) | 32.6% | yes |
 | Electronics | 7,107 | 92.7% | 57.9% (55.6% to 60.1%) | 34.9% | yes |
@@ -83,7 +86,7 @@ Ignoring the deleted history (entry at day 0 for everyone) gives 36-month surviv
 
 ## Checks fixed in advance
 
-- SQL against lifelines: 24 groups x 3 horizons, largest difference in survival or interval bounds 3.70e-07.
+- SQL against lifelines: 24 groups x 3 horizons, largest difference in survival or interval bounds 1.06e-09.
 - Business level (Premises, 48,988 businesses): 36-month survival 66.0% (65.2% to 66.8%), against 63.6% at license level.
 - Without the 982 ended Premises licenses that have no real end date: 36-month survival 64.4% (63.6% to 65.2%).
   - Bronx: 61.8% (primary 60.9%)

@@ -17,6 +17,12 @@ predicted closure slightly (1.11). The only signal found is a building-level one
 complaints a business draws. By the pre-set rule, complaints
 should not be used to target outreach.**
 
+The results are also a website ([`site/`](site/), static HTML and d3, deployed to GitHub
+Pages by the weekly refresh) and a per-neighborhood feed for Scouted, my pre-opening venue
+briefing service, keyed to the same 2020 neighborhoods ([`exports/scouted/`](exports/scouted/),
+contract in [`docs/scouted-integration.md`](docs/scouted-integration.md)). To view the site
+locally: `python3 -m http.server -d site`.
+
 ![Premises licenses still running, by borough](charts/survival_by_borough.png)
 
 ## The data, and the trap in it
@@ -24,6 +30,8 @@ should not be used to target outreach.**
 - [DCWP Issued Licenses](https://data.cityofnewyork.us/d/w7w3-xahh): 74,928 rows, pulled
   2026-12-07. One row per license, with its first issuance date, current expiration date and
   current status.
+- [2020 Neighborhood Tabulation Areas](https://data.cityofnewyork.us/d/9nt8-h7nd): 262 polygons,
+  the same geography Scouted uses.
 - [311 Service Requests](https://data.cityofnewyork.us/d/erm2-nwe9), calendar 2023 only, five
   complaint types: Noise - Commercial, Consumer Complaint, Food Establishment and Food Poisoning
   (about the business), and HEAT/HOT WATER (the placebo). 332,416 rows.
@@ -53,8 +61,9 @@ for Renewal and Suspended licenses are still running on the pull date.
 ([`mart_survival_curve`](models/marts/mart_survival_curve.sql)), with log-log Greenwood 95%
 intervals. A group is "high loss" when the top of its 36-month interval is below the
 all-premises figure. The same curves are recomputed with `lifelines` in Python. The
-pre-registered tolerance was 0.001; the largest difference across 24 groups and 3 horizons was
-3.7e-07.
+pre-registered tolerance was 0.001; the largest difference across 24 groups and 3 horizons is
+1.06e-09. It used to be 3.7e-07: a unit test with hand-computed values showed that dbt's
+`type_float()` is a 32-bit REAL on DuckDB, so the curve now uses `double`.
 
 **Part 2.** A landmark design, so complaints are always counted before the outcome. Cohort:
 25,201 premises licenses with a valid parcel id (BBL), issued by 2023-01-01 and still running
@@ -101,6 +110,21 @@ than those with one or two (23.6%).
 ended licenses that have no real end date (see Limits) gives 64.4%, and the borough order does
 not change. Without them, the complaints risk ratio is still 0.98 (0.93 to 1.03).
 
+## Neighborhoods and outreach (exploratory, not in the plan)
+
+Each premises license is placed in a 2020 NTA by its own point (DuckDB spatial, point in
+polygon): 47,565 of 49,121 licenses with a point. 139 neighborhoods have at least 150 premises
+licenses; the rest are shown as too few rather than estimated. Three-year survival runs from
+45.3% (Crown Heights North) to 83.0% (Park Slope), but most intervals are wide, so the map is
+for orientation, not ranking.
+
+The outreach list on the page crosses license type with borough (at least 150 licenses per
+cell) and ranks cells by licenses running today times the shortfall against the city figure.
+Nine cells have their whole 36-month interval below 63.6%; the largest are dealers in
+products for the disabled in Brooklyn (728 running, 49.0%) and electronics stores in the Bronx
+(877 running, 54.1%). These cuts were chosen after the plan was written, so they are leads to
+check, not findings.
+
 ## Deviation from the plan
 
 After committing the plan I found 985 licenses with status Close whose business holds a newer,
@@ -134,7 +158,10 @@ counts them, instead of dropping them silently. From this run:
 | Premises outside NYC or without a borough | flag | 8,496 |
 | Premises without a valid parcel id | flag | 1,825 |
 | Closed by the category conversion | flag | 985 |
+| Premises without a point | flag | 638 |
+| Point not inside any 2020 NTA | flag | 81 |
 | Point outside the NYC bounding box | flag | 62 |
+| NTA borough disagrees with the license's borough | flag | 46 |
 | Borough disagrees with the parcel id's borough digit | flag | 23 |
 | 311 complaint without a valid parcel id | drop | 7,041 |
 
@@ -148,7 +175,8 @@ tagged as PII once, in the staging docs. A test fails the build if any mart has 
 columns; I checked that it fails when one is planted. Marts stop at neighborhood grain and
 never carry the parcel id. On Databricks, a macro turns the same tags into Unity Catalog column
 tags and masks and grants readers the marts schema only. The CI sample has PII nulled and
-coordinates rounded. Details in [`docs/governance.md`](docs/governance.md).
+coordinates rounded. The status snapshot has no names or addresses; the refresh workflow
+commits its premises rows only, since an Individual license number leads back to a person. Details in [`docs/governance.md`](docs/governance.md).
 
 ## Limits
 
@@ -171,6 +199,8 @@ coordinates rounded. Details in [`docs/governance.md`](docs/governance.md).
   missing, not from a city retention policy I could find.
 - **Databricks not run.** The Databricks target parses in CI. It has not been run against a
   workspace; see [`docs/databricks.md`](docs/databricks.md).
+- **Neither workflow has run on GitHub.** CI and the weekly refresh were run step by step on
+  this machine only.
 
 ## Attacks I tested, and what is left
 
@@ -188,22 +218,31 @@ windows, and a Databricks run.
 ## How it is built
 
 ```
-ingest/socrata.py        dlt: licenses (replace) and 311 (incremental by month) to parquet
+ingest/socrata.py        dlt: licenses (replace), 2020 NTAs, 311 (incremental by month) to parquet
 ingest/make_fixture.py   the PII-free sample CI runs on
+ingest/make_scouted_map.py  2020 NTA to Scouted neighborhood seed
+ingest/history.py        restores and saves the status snapshot between CI runs
 models/staging/          types and names; PII tagged here and nowhere later
 models/quarantine/       data quality rules, one row per broken rule, and a summary
-models/intermediate/     valid licenses, one survival spell per license, complaints per parcel
+models/intermediate/     valid licenses, NTA by point in polygon, one survival spell per license,
+                         complaints per parcel
 models/marts/            star schema: fct_license_spells; dim_business, dim_industry,
                          dim_location, dim_date; survival curve and summary; landmark cohort
-snapshots/               license status history from the first pull on
-tests/                   reconciliation, clock, curve shape, no look-ahead, no PII in marts
+snapshots/               license status history from the first pull on (no names)
+tests/                   reconciliation, clock, curve shape, no look-ahead, no PII in marts,
+                         freshness; a unit test with hand-computed survival values
+seeds/                   industry map, NTA to Scouted neighborhood
 macros/                  landing (the one DuckDB/Databricks difference), apply_governance
-analysis/analyze.py      lifelines cross-check, checks, risk ratios, results.md and the chart
+analysis/analyze.py      lifelines cross-check, checks, risk ratios, results.md, the chart,
+                         site/data and the Scouted feed (no cell under 150 licenses)
+site/index.html          the page
+.github/workflows/       ci.yml on the sample; refresh.yml weekly pull, build, commit
 ```
 
-`dbt build` runs 61 nodes: 1 seed, 16 models, 1 snapshot and 43 tests. The SQL sticks to dbt's
-cross-database macros, so the only adapter switch is where raw files are read
-([`macros/landing.sql`](macros/landing.sql)). CI builds the sample, runs the lifelines
+`dbt build` runs 79 nodes: 2 seeds, 20 models, 1 snapshot, 54 data tests, 1 unit test and 1
+exposure (the page). The curve and summary marts have enforced contracts. The SQL sticks to
+dbt's cross-database macros; the adapter switches are where raw files are read and the two
+spatial calls ([`macros/landing.sql`](macros/landing.sql)). CI builds the sample, runs the lifelines
 cross-check on it, and parses the Databricks target.
 
 ## Run it
@@ -215,7 +254,7 @@ uv sync
 uv run python ingest/socrata.py        # about 7 minutes: licenses 2, 311 for 2023 5
 export DBT_PROFILES_DIR=.
 uv run dbt build                       # about 30 seconds
-uv run python analysis/analyze.py      # writes analysis/results.md and the chart
+uv run python analysis/analyze.py      # results.md, the chart, site/data, the Scouted feed
 ```
 
 Without downloading anything, on the committed sample (numbers will differ):
@@ -230,6 +269,10 @@ Databricks Free Edition: ingest locally, upload the parquet to a Unity Catalog v
 `uv run dbt build --target databricks`. The step-by-step checklist is in
 [`docs/databricks.md`](docs/databricks.md).
 
-Status: DuckDB verified end to end. Databricks parses, not run.
+The site goes live on GitHub Pages once the repo is pushed and Settings > Pages > Source is set
+to GitHub Actions; `pages.yml` deploys `site/` on every change and after each weekly refresh.
+
+Status: DuckDB verified end to end. Databricks parses, not run. Neither workflow has run on
+GitHub yet.
 
 MIT licence.

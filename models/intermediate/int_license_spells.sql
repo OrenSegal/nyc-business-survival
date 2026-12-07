@@ -24,9 +24,20 @@ flags as (
     group by 1
 ),
 
+geo as (
+    select n.license_nbr, n.nta2020, n.nta_name
+    from {{ ref('int_license_nta2020') }} as n
+    where not exists (
+        select 1 from {{ ref('qa_license_geo_issues') }} as g
+        where g.license_nbr = n.license_nbr and g.rule = 'nta_borough_disagrees'
+    )
+),
+
 dated as (
     select
         lic.*,
+        geo.nta2020,
+        geo.nta_name,
         case when is_event then least(expiration_date, pulled_on) else pulled_on end as end_date,
         case when issue_date > cast('{{ var("truncation_date") }}' as date) then issue_date
              else cast('{{ var("truncation_date") }}' as date) end              as entry_date,
@@ -35,6 +46,7 @@ dated as (
             and license_type = 'Premises'                                         as has_valid_bbl
     from lic
     left join flags on flags.license_nbr = lic.license_nbr
+    left join geo on geo.license_nbr = lic.license_nbr
 )
 
 select
@@ -66,5 +78,7 @@ select
     case when has_valid_borough then coalesce(nta, 'Unknown') else 'Unknown' end             as loc_nta,
     case when has_valid_borough then coalesce(zip, 'Unknown') else 'Unknown' end             as loc_zip,
     case when has_valid_borough then coalesce(community_board, 'Unknown') else 'Unknown' end as loc_community_board,
+    case when has_valid_borough then coalesce(nta2020, 'Unknown') else 'Unknown' end         as loc_nta2020,
+    case when has_valid_borough then coalesce(nta_name, 'Unknown') else 'Unknown' end        as loc_nta_name,
     pulled_on
 from dated

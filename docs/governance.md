@@ -13,7 +13,7 @@ in bulk next to an analysis, so the project treats these columns as PII.
 | Staging | `*_staging` | yes, tagged and masked | stewards; everyone else sees `***` |
 | Quarantine | `*_quarantine` | no columns, but joins back to staging by license number | stewards |
 | Intermediate | `*_intermediate` | no names or phones; keeps parcel id (BBL) for the 311 join | stewards, engineers |
-| Snapshot | `*_snapshots` | same as staging | stewards |
+| Snapshot | `*_snapshots` | no names; Individual license numbers are indirect identifiers | stewards, engineers |
 | Marts | `*_marts` | none | analysts, dashboards |
 
 PII columns are listed once, as `meta: {pii: true, pii_kind: ...}` on the staging model
@@ -46,6 +46,9 @@ so the group checks need a second identity or a service principal to prove.
 ## Retention
 
 The source deletes licenses that ended before about 2022-12-30. The dbt snapshot
-(`snapshots/snap_licenses.yml`) keeps every status change from the first pull onward, which is
-how real end dates for surrendered and revoked licenses start to accrue. It holds PII and
-sits with staging.
+(`snapshots/snap_licenses.yml`, model `snap_license_status`) keeps every status change from the
+first pull onward, which is how real end dates for surrendered and revoked licenses start to
+accrue. It reads `int_license_status`: license number, status and dates, no names or
+addresses. An Individual license number still joins to a person's name in the public file, so
+the weekly refresh commits only premises licenses to `history/license_status.parquet`, and
+a fresh runner restores those. Individual status history is not kept across runners.

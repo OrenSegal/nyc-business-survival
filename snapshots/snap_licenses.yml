@@ -1,9 +1,11 @@
 snapshots:
-  - name: snap_licenses
+  - name: snap_license_status
     description: >
-      Status history, one version per change. The source only shows today's status, so real
-      end dates for Surrendered, Revoked and Close licenses start accruing from the first pull.
-    relation: ref('int_licenses_valid')
+      Status history, one version per change, from the first pull on. The source only shows
+      today's status, so this is how real end dates for surrendered, revoked and closed licenses
+      accrue. No names or addresses; the refresh workflow commits the premises rows
+      (history/license_status.parquet).
+    relation: ref('int_license_status')
     config:
       schema: snapshots
       unique_key: license_nbr

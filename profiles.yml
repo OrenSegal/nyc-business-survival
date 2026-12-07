@@ -8,6 +8,7 @@ nyc_business_survival:
       type: duckdb
       path: "{{ env_var('DUCKDB_PATH', 'survival.duckdb') }}"
       threads: 4
+      extensions: [spatial]
     databricks:
       type: databricks
       catalog: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"

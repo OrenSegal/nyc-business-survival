@@ -1,0 +1,41 @@
+name: weekly refresh
+# Pulls the three datasets, rebuilds, extends the status snapshot, re-exports the site and the
+# Scouted feed, commits what changed, then redeploys the site. Socrata needs no key; SOCRATA_APP_TOKEN only raises limits.
+on:
+  schedule:
+    - cron: "17 9 * * 1"   # Mondays 09:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: refresh
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DBT_PROFILES_DIR: .
+      SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run python ingest/socrata.py --only licenses
+      - run: uv run python ingest/socrata.py --only nta2020
+      - run: uv run python ingest/socrata.py --only complaints_311
+      # The runner starts empty: put last week's status history back before the snapshot runs.
+      - run: uv run python ingest/history.py restore
+      - run: uv run dbt build
+      - run: uv run python ingest/history.py save
+      - run: uv run python analysis/analyze.py
+      - name: commit what changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          git add history site/data site/og.png exports analysis/results.md charts
+          git diff --cached --quiet || git commit -m "Weekly refresh $(date -u +%F)"
+          git push
+  deploy:
+    needs: refresh
+    uses: ./.github/workflows/pages.yml

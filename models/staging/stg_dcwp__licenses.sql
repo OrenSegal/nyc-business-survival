@@ -16,8 +16,8 @@ select
     nta,
     community_board,
     bbl,
-    try_cast(latitude as {{ dbt.type_float() }})  as latitude,
-    try_cast(longitude as {{ dbt.type_float() }}) as longitude,
+    try_cast(latitude as double)  as latitude,
+    try_cast(longitude as double) as longitude,
     -- PII: kept only in this restricted schema, never carried past staging (docs/governance.md).
     business_name,
     dba_trade_name,
