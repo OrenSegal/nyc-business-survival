@@ -76,7 +76,8 @@ def main():
     self_check()
 
     con = duckdb.connect(a.db, read_only=True)
-    df = con.sql("select * from main_marts.mart_renewal_cohort").df()
+    # fixed row order, so the seeded tie-break lands on the same licenses every run
+    df = con.sql("select * from main_marts.mart_renewal_cohort order by split, industry, license_nbr").df()
     unresolved = int(df.not_renewed.isna().sum())
     tr = df[df.split == "train"].dropna(subset=["not_renewed"]).reset_index(drop=True)
     te_all = df[df.split == "test"].reset_index(drop=True)

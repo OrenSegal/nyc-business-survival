@@ -15,6 +15,7 @@ import argparse
 import datetime as dt
 import json
 import os
+from pathlib import Path
 
 import dlt
 from dlt.sources.helpers import requests  # retries with backoff on 429/5xx
@@ -79,9 +80,13 @@ def main():
     p.add_argument("--only", choices=["licenses", "nta2020", "complaints_311"])
     a = p.parse_args()
 
+    root = Path(__file__).resolve().parents[1]
+    # Pipeline state inside the checkout, not ~/.dlt: otherwise a second clone reuses the first
+    # one's destination path and incremental cursor, and writes into the other checkout.
     pipeline = dlt.pipeline(
         pipeline_name="nyc_business_survival",
-        destination=dlt.destinations.filesystem(bucket_url="data/landing"),
+        pipelines_dir=str(root / "data" / ".dlt_pipelines"),
+        destination=dlt.destinations.filesystem(bucket_url=str(root / "data" / "landing")),
         dataset_name="nyc_open_data",
     )
     if a.only in (None, "licenses"):
