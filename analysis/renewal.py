@@ -121,6 +121,7 @@ def main():
         out["calib_ok"] = calib_ok
         names = ["intercept"] + [f"{f}={lv}" for f in FEATURES for lv in levels[f][1:]]
         out["coef"] = dict(zip(names, (round(float(b), 3) for b in beta)))
+        out["by_tenure"] = {k: float(v) for k, v in te.groupby("years_licensed").not_renewed.mean().items()}
         out["by_type"] = (df.dropna(subset=["not_renewed"]).groupby(["industry", "split"])
                           .agg(n=("not_renewed", "size"), rate=("not_renewed", "mean"),
                                due=("due_date", "first")).reset_index()
@@ -161,6 +162,8 @@ def write(r: dict, sens: dict):
         f"AUC: model {r['auc_model']:.3f}, rule {r['auc_rule']:.3f}. Brier (model): {r['brier_model']:.4f}.",
         f"Calibration on test: mean predicted minus observed {r['calib_gap'] * 100:+.1f} points, "
         f"slope {r['calib_slope']:.2f} ({'passes' if r['calib_ok'] else 'fails'}).", "",
+        "Not renewed at the test renewal, by years licensed (descriptive): " + ", ".join(
+            f"{k} {pct(r['by_tenure'][k])}" for k in ("under 2", "2 to 4", "4 to 8", "8 or more")) + ".", "",
         f"**Verdict: {verdict_text}**", "",
         f"Counting unresolved as not renewed: verdict {sens['verdict']}.", "",
         "## Non-renewal by type and date", "", "| Type | Split | Due | Licenses | Not renewed |",

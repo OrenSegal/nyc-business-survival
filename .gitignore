@@ -5,6 +5,6 @@ dbt_packages/
 .user.yml
 *.duckdb
 *.duckdb.wal
-data/
+/data/
 __pycache__/
 .dlt/secrets.toml

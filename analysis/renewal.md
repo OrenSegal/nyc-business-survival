@@ -4,13 +4,15 @@ Training renewals: 25,731 (21.4% not renewed). Test renewals: 25,581 (20.9% not 
 
 | Contact the top | Model captures | Type rule captures | Random |
 |---|---|---|---|
-| 5% | 8.9% | 7.0% | 5% |
-| 10% | 16.1% | 13.6% | 10% |
-| 20% | 28.5% | 25.3% | 20% |
+| 5% | 9.0% | 7.0% | 5% |
+| 10% | 16.2% | 13.6% | 10% |
+| 20% | 28.5% | 25.2% | 20% |
 
-Difference at 10%, model minus rule: +2.5 points (95% bootstrap interval +1.7 to +3.5).
+Difference at 10%, model minus rule: +2.6 points (95% bootstrap interval +1.7 to +3.5).
 AUC: model 0.598, rule 0.547. Brier (model): 0.1621.
 Calibration on test: mean predicted minus observed +0.6 points, slope 0.81 (passes).
+
+Not renewed at the test renewal, by years licensed (descriptive): under 2 28.8%, 2 to 4 27.3%, 4 to 8 20.3%, 8 or more 16.1%.
 
 **Verdict: Neither ranking reaches twice what random contact would. Contact by renewal date.**
 

@@ -20,5 +20,8 @@ jobs:
       - run: uv run python analysis/analyze.py --check
       # The renewal test's fit, ranking and bootstrap run end to end, plus their self-checks.
       - run: uv run python analysis/renewal.py --check
+      # The committed site data must exist and carry every block the page reads.
+      - run: |
+          python3 -c "import json; d = json.load(open('site/data/site.json')); json.load(open('site/data/nta2020.geojson')); missing = {'facts', 'all', 'boroughs', 'industries', 'segments', 'nta', 'qa', 'curves', 'renewal'} - d.keys(); assert not missing, missing"
       # The Databricks target must at least compile.
       - run: uv run dbt parse --target databricks

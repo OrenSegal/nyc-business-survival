@@ -17,6 +17,13 @@ predicted closure slightly (1.11). The only signal found is a building-level one
 complaints a business draws. By the pre-set rule, complaints
 should not be used to target outreach.**
 
+**A second test, pre-registered before it ran ([`docs/prereg-renewal.md`](docs/prereg-renewal.md)):
+licenses can only end on their type's fixed renewal date, and about 21% lapse at each renewal.
+A model fit on 2023-2024 renewals reached 16.2% of the 2025-2026 lapses when contacting the
+top 10%, against 13.6% for ranking by license type and 10% at random. That misses both bars
+set in advance, so the advice is to contact everyone due, timed to each type's renewal date,
+rather than to rank them.**
+
 The results are also a website ([`site/`](site/), static HTML and d3, deployed to GitHub
 Pages by the weekly refresh) and a per-neighborhood feed for Scouted, my pre-opening venue
 briefing service, keyed to the same 2020 neighborhoods ([`exports/scouted/`](exports/scouted/),
@@ -125,6 +132,37 @@ products for the disabled in Brooklyn (728 running, 49.0%) and electronics store
 (877 running, 54.1%). These cuts were chosen after the plan was written, so they are leads to
 check, not findings.
 
+## Who will not renew (addendum 1, pre-registered)
+
+Profiling the renewal calendar showed that most license types renew on one fixed date: Home
+Improvement Contractor licenses on 28 February of odd years, Secondhand Dealer - General on 31
+July of odd years, Stoop Line Stands on 31 March of even years. A license can only end on that
+date. Two consequences: a 36-month figure compares types that get one renewal in three years with
+types that get two, and an outreach plan is a calendar before it is a ranking.
+
+The addendum was committed (c32a2ab) before any cohort was built. For 15 license types that
+renew on one date, a training renewal (2023 or 2024) and a test renewal two years later; every
+license due on each date, with features as known 90 days before it (type, borough, years
+licensed, whether the business holds another license, valid parcel id). A logistic model and the
+type rule are fit on training renewals only; the published flags from Part 1 used all the data,
+so they are not reused. Full output in [`analysis/renewal.md`](analysis/renewal.md).
+
+| Contact the top | Model reaches | Type rule reaches | Random |
+|---|---|---|---|
+| 5% | 9.0% | 7.0% | 5% |
+| 10% | 16.2% | 13.6% | 10% |
+| 20% | 28.5% | 25.2% | 20% |
+
+25,731 training renewals (21.4% lapsed), 25,581 test renewals (20.9%), none unresolved. The
+model's lead at 10% is 2.6 points (95% bootstrap interval 1.7 to 3.5): real, but under the
+5 points set in advance, and neither ranking reaches the 20% bar. The model is calibrated on
+test (mean prediction 0.6 points high, slope 0.81, just inside the 0.8 bound). AUC 0.60 against
+0.55. The verdict by the pre-set rule is "neither": contact by renewal date. The strongest single
+signal is tenure: 28.8% of licenses under two years old lapsed at the test renewal, against
+16.1% of those held eight years or more. Types differ less than Part 1 suggests once each is
+compared at one renewal: test rates run from 7.8% to 32.6%, and the six largest types sit
+between 14% and 31%.
+
 ## Deviation from the plan
 
 After committing the plan I found 985 licenses with status Close whose business holds a newer,
@@ -195,6 +233,11 @@ commits its premises rows only, since an Individual license number leads back to
   a 2015 cohort actually fared.
 - **One exposure year, one landmark.** Complaints in 2023, outcomes in 2024-2025. A different
   year could differ.
+- **36 months mixes renewal counts.** Licenses can only end on their type's renewal date, and
+  types renew yearly or every two years, so Part 1's 36-month figure compares types with
+  different numbers of renewals. The renewal test compares one renewal each.
+- **The renewal test covers one-date types only.** Tobacco, Electronic Cigarette, Newsstand and
+  Electronics licenses renew on more than one date (or were renumbered) and are left out.
 - **The deleted history is inferred from the data.** The truncation date comes from what is
   missing, not from a city retention policy I could find.
 - **Databricks not run.** The Databricks target parses in CI. It has not been run against a
@@ -210,10 +253,45 @@ complaints after the outcome (landmark design and a test), a building effect pas
 business effect (placebo complaints), mix of industry and borough (stratified risk ratio), end
 dates I had to impute (dropping them), license against business grain, an SQL estimator bug
 (lifelines cross-check), estimates past the data (horizons with no one at risk report n/a),
-PII leaking into marts (test, checked to fail).
+PII leaking into marts (test, checked to fail), a ranking that only looks good in-sample
+(temporal holdout with the baseline refit on training data), and features written after the
+renewal (no current status or expiration as a feature, and a test).
 
 Not covered: a real closure date, tenants within a parcel, other 311 years, other outcome
 windows, and a Databricks run.
+
+## What runs unattended, and what stops it
+
+The weekly refresh pulls, builds, snapshots and publishes with nobody watching. These stop it
+or flag it before a wrong number ships:
+
+- **Short pull.** `ingest/history.py guard` refuses to build if the license pull has under 97% of
+  the last pull's rows (a Socrata 503 mid-page could cause one). Checked by planting a larger
+  previous count.
+- **Moving truncation date.** Every survival figure assumes the city deleted closures before
+  2022-12-30. `assert_truncation_holds` fails if the earliest real end date moves more than a
+  month past that, which would otherwise quietly inflate every figure. Checked to fail with an
+  earlier date.
+- **Deletions are recorded.** The snapshot uses dbt's `hard_deletes: new_record`, so a license
+  that disappears gets a row instead of vanishing; `history/pull_stats.csv` counts them each week.
+  Checked by deleting a license in a copy of the database. This is the one way to measure the
+  city's deletion policy directly instead of inferring it.
+- **Stale data** warns after 10 days; **the site data** must exist and carry every block the page
+  reads, or CI fails.
+- **Estimators.** The SQL Kaplan-Meier matches lifelines; the Mantel-Haenszel code must meet two
+  identities (one stratum gives the crude ratio and its textbook variance; strata with equal
+  ratios give exactly that ratio); the renewal script checks its logistic fit, capture and AUC
+  on data with known answers.
+
+A clean-clone run of the refresh steps found two bugs that local runs hid: dlt kept its state in
+`~/.dlt`, so a second checkout wrote into the first, and `.gitignore` excluded `site/data`, so
+the deployed site would have had no data. Both are fixed.
+
+The README numbers are from the 2026-12-07 pull. The site and the Scouted feed move with each
+weekly refresh; the README does not.
+
+Left out on purpose: incremental models (the inputs are small), a semantic layer, SQL lint and
+ADRs. None changes a number or catches a failure the checks above miss.
 
 ## How it is built
 
@@ -221,13 +299,14 @@ windows, and a Databricks run.
 ingest/socrata.py        dlt: licenses (replace), 2020 NTAs, 311 (incremental by month) to parquet
 ingest/make_fixture.py   the PII-free sample CI runs on
 ingest/make_scouted_map.py  2020 NTA to Scouted neighborhood seed
-ingest/history.py        restores and saves the status snapshot between CI runs
+ingest/history.py        pull-size guard; restores and saves the status snapshot between runs
 models/staging/          types and names; PII tagged here and nowhere later
 models/quarantine/       data quality rules, one row per broken rule, and a summary
 models/intermediate/     valid licenses, NTA by point in polygon, one survival spell per license,
                          complaints per parcel
 models/marts/            star schema: fct_license_spells; dim_business, dim_industry,
-                         dim_location, dim_date; survival curve and summary; landmark cohort
+                         dim_location, dim_date; survival curve and summary; landmark cohort;
+                         renewal cohorts
 snapshots/               license status history from the first pull on (no names)
 tests/                   reconciliation, clock, curve shape, no look-ahead, no PII in marts,
                          freshness; a unit test with hand-computed survival values
@@ -235,11 +314,12 @@ seeds/                   industry map, NTA to Scouted neighborhood
 macros/                  landing (the one DuckDB/Databricks difference), apply_governance
 analysis/analyze.py      lifelines cross-check, checks, risk ratios, results.md, the chart,
                          site/data and the Scouted feed (no cell under 150 licenses)
+analysis/renewal.py      the renewal test: model, type rule, bootstrap, verdict
 site/index.html          the page
 .github/workflows/       ci.yml on the sample; refresh.yml weekly pull, build, commit
 ```
 
-`dbt build` runs 79 nodes: 2 seeds, 20 models, 1 snapshot, 54 data tests, 1 unit test and 1
+`dbt build` runs 84 nodes: 2 seeds, 21 models, 1 snapshot, 58 data tests, 1 unit test and 1
 exposure (the page). The curve and summary marts have enforced contracts. The SQL sticks to
 dbt's cross-database macros; the adapter switches are where raw files are read and the two
 spatial calls ([`macros/landing.sql`](macros/landing.sql)). CI builds the sample, runs the lifelines
@@ -255,6 +335,7 @@ uv run python ingest/socrata.py        # about 7 minutes: licenses 2, 311 for 20
 export DBT_PROFILES_DIR=.
 uv run dbt build                       # about 30 seconds
 uv run python analysis/analyze.py      # results.md, the chart, site/data, the Scouted feed
+uv run python analysis/renewal.py      # renewal.md and the renewal block of site/data
 ```
 
 Without downloading anything, on the committed sample (numbers will differ):
