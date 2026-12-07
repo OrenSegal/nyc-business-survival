@@ -3,11 +3,13 @@ snapshots:
     description: >
       Status history, one version per change, from the first pull on. The source only shows
       today's status, so this is how real end dates for surrendered, revoked and closed licenses
-      accrue. No names or addresses; the refresh workflow commits the premises rows
-      (history/license_status.parquet).
+      accrue. A license that disappears from the source gets a row with dbt_is_deleted, which
+      measures the city's deletion of old records directly. No names or addresses; the refresh
+      workflow commits the premises rows (history/license_status.parquet).
     relation: ref('int_license_status')
     config:
       schema: snapshots
       unique_key: license_nbr
       strategy: check
       check_cols: [license_status, expiration_date]
+      hard_deletes: new_record

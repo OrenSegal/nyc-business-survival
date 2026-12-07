@@ -20,6 +20,10 @@ vars:
   landmark_date: "2024-01-01"
   exposure_start: "2023-01-01"
   outcome_end: "2026-01-01"
+  # Renewal cohorts (docs/prereg-renewal.md): latest test renewal date, and the phase share a
+  # license type needs to count as renewing on one date.
+  renewal_test_cutoff: "2026-09-30"
+  renewal_min_phase_share: 0.85
   # Industries need this many Premises licenses to get their own survival row.
   min_industry_licenses: 300
   # Same for 2020 neighborhoods (map and Scouted export). Smaller areas are shown as too few to tell.

@@ -79,11 +79,27 @@ def pct(x):
     return "n/a" if x is None or pd.isna(x) else f"{100 * x:.1f}%"
 
 
+def check_mantel_haenszel():
+    """Identities the estimator must meet. One stratum: the crude risk ratio, with the usual
+    log variance 1/a - 1/n1 + 1/c - 1/n0. Two strata, each with risk ratio 2 but different base
+    risks and exposure mixes (so the crude ratio is not 2): exactly 2."""
+    def table(stratum, n1, a, n0, c):
+        return [(stratum, True, i < a) for i in range(n1)] + [(stratum, False, i < c) for i in range(n0)]
+    one = pd.DataFrame(table("s", 200, 50, 300, 30), columns=["stratum", "x", "y"])
+    rr, lo, hi = mantel_haenszel(one, "x", "y")
+    se = math.sqrt(1 / 50 - 1 / 200 + 1 / 30 - 1 / 300)
+    assert abs(rr - (50 / 200) / (30 / 300)) < 1e-12 and abs(math.log(hi / rr) - Z * se) < 1e-12
+    two = pd.DataFrame(table("s1", 100, 40, 400, 80) + table("s2", 400, 40, 100, 5), columns=["stratum", "x", "y"])
+    crude = two[two.x].y.mean() / two[~two.x].y.mean()
+    assert abs(mantel_haenszel(two, "x", "y")[0] - 2) < 1e-12 and abs(crude - 2) > 0.1
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--check", action="store_true")
     p.add_argument("--db", default=str(ROOT / "survival.duckdb"))
     a = p.parse_args()
+    check_mantel_haenszel()
 
     con = duckdb.connect(a.db, read_only=True)
     con.sql("install spatial; load spatial")  # NTA polygons for the site map

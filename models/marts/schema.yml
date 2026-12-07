@@ -100,6 +100,21 @@ models:
       by 2023-01-01 and running on 2024-01-01; complaints at the parcel in 2023; ended by 2026-01-01.
       No parcel id or address is published here.
 
+  - name: mart_renewal_cohort
+    description: >
+      One row per premises license and renewal date, for the renewal test in
+      docs/prereg-renewal.md. Train and test renewal dates are two years apart per license type.
+      Features are as known 90 days before the renewal; not_renewed is null when unresolved.
+    columns:
+      - name: split
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['train', 'test']
+      - name: years_licensed
+        data_tests:
+          - not_null
+
 exposures:
   - name: survival_dashboard
     type: dashboard

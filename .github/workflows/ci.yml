@@ -15,7 +15,10 @@ jobs:
       # plus the public 2020 NTA boundaries for the spatial join).
       - run: |
           uv run dbt build --vars '{landing_path: fixtures, min_industry_licenses: 50}'
-      # The SQL Kaplan-Meier must match lifelines on the sample too.
+      # The SQL Kaplan-Meier must match lifelines on the sample too; the risk-ratio code must
+      # meet its known identities.
       - run: uv run python analysis/analyze.py --check
+      # The renewal test's fit, ranking and bootstrap run end to end, plus their self-checks.
+      - run: uv run python analysis/renewal.py --check
       # The Databricks target must at least compile.
       - run: uv run dbt parse --target databricks
