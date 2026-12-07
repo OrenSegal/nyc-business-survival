@@ -330,7 +330,7 @@ site/index.html          the page
 .github/workflows/       ci.yml on the sample; refresh.yml weekly pull, build, commit
 ```
 
-`dbt build` runs 84 nodes: 2 seeds, 21 models, 1 snapshot, 58 data tests, 1 unit test and 1
+`dbt build` runs 87 nodes: 3 seeds, 21 models, 1 snapshot, 60 data tests, 1 unit test and 1
 exposure (the page). The curve and summary marts have enforced contracts. The SQL sticks to
 dbt's cross-database macros; the adapter switches are where raw files are read and the two
 spatial calls ([`macros/landing.sql`](macros/landing.sql)). CI builds the sample, runs the lifelines
