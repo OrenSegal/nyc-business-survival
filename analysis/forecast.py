@@ -351,7 +351,7 @@ def report(res: dict, exp: dict, man: dict) -> tuple[str, dict]:
     best = res["verdict"]["main"] if "verdict" in res else res.get("interim", {})
     block = {"pulled": res["pulled"], "verdict_on": res["verdict_on"],
              "frozen_on": man["frozen_on_pull"], "training_rows": man["training_rows"],
-             "schedule": [x for x in sch if x["cohort"] >= 150],
+             "schedule": [x | {"last_rate": man.get("ind_rate", {}).get(x["industry"])} for x in sch if x["cohort"] >= 150],
              "types_total": len(sch), "scored": n_scored,
              "result": {k: v for k, v in best.items() if k in keep} or None,
              "final": "verdict" in res,
@@ -370,7 +370,21 @@ def write(res: dict, exp: dict, man: dict):
     data = json.loads(site.read_text())
     data["forecast"] = block
     site.write_text(json.dumps(data, separators=(",", ":"), default=float))
-    print("wrote analysis/forecast.md and the forecast block of site/data/site.json")
+    # planner export (docs/product.md): one row per 2027 date, counts only once a date is scored
+    rates = json.loads((DIR / "logistic_rule.json").read_text())["ind_rate"]
+    cnt = {(c["industry"], c["due_date"]): c for c in res["counts"]}
+    act = {(c["industry"], c["due_date"]): c["actual"] for c in res["counts_graded"]}
+    out = ROOT / "exports" / "planner"
+    out.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([{
+        "license_type": x["industry"], "due_date": x["due"], "licenses_due": x["cohort"],
+        "last_lapse_rate": round(rates.get(x["industry"], float("nan")), 4), "scored_on": x["scored_on"],
+        "forecast_lapses": round(cnt[k]["naive"]) if (k := (x["industry"], x["due"])) in cnt else None,
+        "low_80": round(cnt[k]["lo"]) if k in cnt else None, "high_80": round(cnt[k]["hi"]) if k in cnt else None,
+        "model_lapses": round(cnt[k]["model"]) if k in cnt else None, "actual_lapses": act.get(k),
+        "status": x["status"]} for x in res["schedule"] if x["cohort"] >= 150
+    ]).astype({c: "Int64" for c in ("forecast_lapses", "low_80", "high_80", "model_lapses", "actual_lapses")}).to_csv(out / "renewal_calendar_2027.csv", index=False)
+    print("wrote analysis/forecast.md, the forecast block of site/data/site.json and exports/planner/")
 
 
 GOLDEN = DIR / "golden.csv"
@@ -464,7 +478,9 @@ def main():
     elif a.cmd == "score":
         score(df, pulled)
     else:
-        write(grade(df, read_ledger(), pulled), exploratory(df), json.loads((DIR / "manifest.json").read_text()))
+        man = json.loads((DIR / "manifest.json").read_text())
+        man["ind_rate"] = json.loads((DIR / "logistic_rule.json").read_text())["ind_rate"]
+        write(grade(df, read_ledger(), pulled), exploratory(df), man)
 
 
 if __name__ == "__main__":
