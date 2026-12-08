@@ -10,6 +10,12 @@ LANDING = "data/landing/nyc_open_data"
 PII_NULLED = ["business_name", "dba_trade_name", "contact_phone", "address_building",
               "address_street_name", "address_street_name_2", "street3", "unit_type", "apt_suite", "detail"]
 
+HASH_INDIVIDUAL_IDS = """
+    update {t} set license_nbr = 'I-' || left(sha256(license_nbr), 12),
+                   business_unique_id = 'I-' || left(sha256(business_unique_id), 12)
+    where license_type = 'Individual' and license_nbr not like 'I-%'
+"""
+
 con = duckdb.connect()
 con.sql(f"create table lic as select * from read_parquet('{LANDING}/licenses/*.parquet', union_by_name=true)")
 nulls = ", ".join(f"null::varchar as {c}" for c in PII_NULLED if c in con.table("lic").columns)
@@ -31,6 +37,9 @@ con.sql(f"""
     from lic
     where license_nbr in (select * from odd) or license_nbr in (select * from rnd)
 """)
+# An Individual license number joins back to a person's name in the public file: hash it, keeping
+# duplicates duplicate so the quarantine rules still fire.
+con.sql(HASH_INDIVIDUAL_IDS.format(t="sample"))
 con.sql("copy sample to 'fixtures/licenses/sample.parquet' (format parquet)")
 con.sql(f"""
     copy (

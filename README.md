@@ -142,7 +142,7 @@ falls on that date (exceptions: mid-term surrenders and closures, and garages, w
 each license). So a 36-month figure compares types that get one renewal in three years with types
 that get two.
 
-The addendum was committed (c32a2ab) before any cohort was built. For 15 license types that
+The addendum was committed (a1e0f57) before any cohort was built. For 15 license types that
 renew on one date, a training renewal (2023 or 2024) and a test renewal two years later; every
 license due on each date, with features as known 90 days before it (type, borough, years
 licensed, whether the business holds another license, valid parcel id). A logistic model and the
