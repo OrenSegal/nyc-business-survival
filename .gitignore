@@ -8,3 +8,6 @@ dbt_packages/
 /data/
 __pycache__/
 .dlt/secrets.toml
+
+# Per-license forecast scores stay local; forecast/ledger_commitments.csv publishes their hashes
+forecast/ledger.csv

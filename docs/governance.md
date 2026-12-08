@@ -58,12 +58,11 @@ a fresh runner restores those. Individual status history is not kept across runn
 `forecast/ledger.csv` (addendum 2) holds one model score per premises license due for a 2027
 renewal, keyed by license number. It has no names or addresses, but a premises license number
 joins to a business name in the public file, so the ledger is, in effect, a per-business list
-of estimated chances of not renewing. That is the one place the repo publishes below
-neighborhood grain. It is kept because a forecast can only be checked later if its scores are
-fixed in public now. The scores come from a frozen model and features that are themselves public,
-so they add no fact about any business; they are not a judgment of any business and should not be
-used as one. The site publishes only counts and aggregate capture figures, never a per-license
-score. Individual licenses are never scored.
+of estimated chances of not renewing. Since 2026-12-08 it is kept out of git and never
+published. What is published is `forecast/ledger_commitments.csv`: at each scoring, the date,
+the row count and the SHA-256 of the ledger so far. That fixes the scores in public without
+showing them, and anyone given the file later can check it against those hashes. The site and
+exports publish only counts and aggregate figures. Individual licenses are never scored.
 
 The same fixture rule as for Individual history applies to the CI sample: since 2026-12-08,
 `ingest/make_fixture.py` replaces Individual license numbers and business ids with a hash, and

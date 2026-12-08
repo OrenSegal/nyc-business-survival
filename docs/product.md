@@ -32,17 +32,17 @@ So the value is in when and how many, not in who.
 
 It is the only use where the forecast is checked against what happens, on dates already in
 the calendar, by a rule written before the outcome. The 2027 forecasts were frozen on
-2026-12-07, the ledger cannot be edited without failing the refresh, and the grades land from
+2026-12-07, the ledger's hashes are public so it cannot be edited unnoticed, and the grades land from
 May 2027. If the simple count stays near its backtest error, the planner is the product; if it
 misses badly, that is reported the same way.
 
 ## What would make it a product
 
-- **Freshness:** the weekly refresh already runs the pull, the build, the scoring and the grading.
-  It has not yet run on GitHub.
+- **Freshness:** the weekly refresh runs the pull and the build on GitHub. Scoring and grading run
+  where the private ledger lives, so until that is automated they are a weekly local step.
 - **Contract:** the Scouted feed has one (`docs/scouted-integration.md`); the planner export
   should get the same: columns, types, the 150-license floor, and what a missing count means.
-- **Accountability:** the ledger and the graded results are public, so a user can see how far
+- **Accountability:** the ledger's hashes and the graded results are public, so a user can see how far
   the last forecast was off before trusting the next.
-- **Governance:** the site and exports stop at type, borough and neighborhood grain. The one
-  exception, the per-license ledger, is explained in `docs/governance.md`.
+- **Governance:** the site and exports stop at type, borough and neighborhood grain. The
+  per-license ledger stays private; only its hashes are published (`docs/governance.md`).

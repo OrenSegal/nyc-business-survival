@@ -394,6 +394,9 @@ def export_site(con, naive: pd.DataFrame, pulled, facts: dict):
                                 "nodes": len(res)}
     site = ROOT / "site" / "data"
     site.mkdir(parents=True, exist_ok=True)
+    prev = site / "site.json"
+    if prev.exists():  # blocks other scripts own (forecast.py runs only where the ledger lives)
+        data |= {k: v for k, v in json.loads(prev.read_text()).items() if k in ("forecast",)}
     (site / "site.json").write_text(json.dumps(data, separators=(",", ":"), default=float))
     og_card(data, ROOT / "site" / "og.png")
     geo = con.sql("""select nta2020, nta_name, borough, ST_AsGeoJSON(ST_ReducePrecision(ST_SimplifyPreserveTopology(

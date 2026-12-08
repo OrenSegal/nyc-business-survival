@@ -370,7 +370,7 @@ function renewal() {
 
 function forecast() {
   const f = D.forecast; if (!f) return;
-  $('#fc-p').textContent = `The renewal test (below) was graded on renewals that had already happened. This one is graded on renewals that had not. On the ${f.frozen_on} pull, three rankers were fit on ${num(f.training_rows)} resolved renewals and frozen with their file hashes: the type rule, the logistic model and a gradient-boosted challenger. Each 2027 renewal of ${f.types_total} license types is scored 90 days before its date and written to a ledger that the weekly refresh may add to but not change. ${num(f.scored)} licenses are scored so far.`;
+  $('#fc-p').textContent = `The renewal test (below) was graded on renewals that had already happened. This one is graded on renewals that had not. On the ${f.frozen_on} pull, three rankers were fit on ${num(f.training_rows)} resolved renewals and frozen with their file hashes: the type rule, the logistic model and a gradient-boosted challenger. Each 2027 renewal of ${f.types_total} license types is scored 90 days before its date and written to a private ledger whose SHA-256 is published at each scoring, so it cannot be changed unnoticed. ${num(f.scored)} licenses are scored so far.`;
   const r = f.result;
   $('#fc-verdict').textContent = !r ? `No result yet. The first renewal is graded 90 days after its date; the verdicts come at the first refresh on or after ${f.verdict_on}.`
     : f.final ? `Verdict A (model against rule): ${r.verdict_a}. Verdict B (boosted against logistic): ${r.verdict_b}.`

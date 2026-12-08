@@ -185,8 +185,12 @@ type rule, the addendum 1 logistic model, and a gradient-boosted challenger (sci
 
 Each 2027 renewal of the 10 types whose last test date was in 2025 is scored at the first
 refresh on or after its date minus 90 days, with features as of that day, and appended to
-[`forecast/ledger.csv`](forecast/ledger.csv). The refresh fails if a committed ledger row
-changes or a frozen file no longer matches its hash. Each date is graded 90 days after it; the
+`forecast/ledger.csv`. That file holds a score per license, so it is kept out of git (a
+deviation from addendum 2, decided 2026-12-08); at each scoring the SHA-256 of the ledger so far
+is appended to [`forecast/ledger_commitments.csv`](forecast/ledger_commitments.csv), so the
+ledger can be shown unchanged when it is graded or opened. Scoring and grading therefore run
+where the ledger lives, not on the GitHub runner. `verify` fails if the ledger no longer
+matches any published hash, and every use fails if a frozen file no longer matches its hash. Each date is graded 90 days after it; the
 verdicts (logistic against the rule, by the addendum 1 bars; boosted against logistic, by at
 least 2 points with an interval above 0 and calibration passing) use all 2027 dates pooled, at
 the first refresh on or after 2028-02-01. Status and schedule in
@@ -329,7 +333,7 @@ or flag it before a wrong number ships:
   ratios give exactly that ratio); the renewal script checks its logistic fit, capture and AUC
   on data with known answers.
 - **The forecast cannot be quietly redone.** The refresh fails if a frozen ranker no longer
-  matches its SHA-256 or if any committed row of `forecast/ledger.csv` changed; CI loads the
+  matches its SHA-256 or if the ledger no longer matches a published hash; CI loads the
   frozen files on Linux and must reproduce 15 golden scores to 1e-9, and grades a synthetic
   resolved cohort end to end. The verdict is written once to `forecast/verdict.json` and read
   back, never recomputed.

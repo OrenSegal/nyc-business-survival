@@ -3,7 +3,7 @@ its date minus 90 days into an append-only ledger, and grade the ledger once out
 
     uv run python analysis/forecast.py freeze   # once, on the 2026-12-07 pull; refuses to refit
     uv run python analysis/forecast.py score    # every refresh: append newly due cohorts
-    uv run python analysis/forecast.py verify   # every refresh: ledger rows in git HEAD unchanged
+    uv run python analysis/forecast.py verify   # every refresh: ledger still matches its published hashes
     uv run python analysis/forecast.py grade    # every refresh: forecast.md and the site block
     uv run python analysis/forecast.py --check  # self-check only (CI)
 """
@@ -13,7 +13,6 @@ import hashlib
 import io
 import json
 import pickle
-import subprocess
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -29,7 +28,8 @@ from renewal import FEATURES, auc, capture, design, fit_logistic
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "forecast"
-LEDGER = DIR / "ledger.csv"
+LEDGER = DIR / "ledger.csv"  # kept out of git (per-license scores); its hashes are public
+COMMITS = DIR / "ledger_commitments.csv"
 SEED, BOOT = 7, 2000
 VERDICT_ON = date(2028, 2, 1)
 GRADE_LAG = timedelta(days=90)
@@ -108,6 +108,8 @@ def freeze(df: pd.DataFrame, pulled: date):
 
 
 def score(df: pd.DataFrame, pulled: date):
+    if COMMITS.exists() and not LEDGER.exists():
+        sys.exit("score: the ledger is not here (it is kept out of git); score where it lives")
     m = load_model()
     led = read_ledger()
     done = set(zip(led.industry, led.due_date))
@@ -120,6 +122,7 @@ def score(df: pd.DataFrame, pulled: date):
     new = pd.concat([due[["license_nbr", "industry", "due_date", "features_as_of"]]
                      .assign(scored_on=pulled), predict(m, due)], axis=1)[LEDGER_COLS]
     (pd.concat([led, new]) if len(led) else new).to_csv(LEDGER, index=False, float_format="%.6f")
+    commit(pulled)
     print(f"score: appended {len(new):,} licenses due "
           + ", ".join(sorted({str(d) for d in new.due_date})))
 
@@ -133,24 +136,29 @@ def read_ledger(text: str | None = None) -> pd.DataFrame:
     return led
 
 
-def changed_rows(old: pd.DataFrame, new: pd.DataFrame) -> int:
-    """Rows of the old ledger that are missing or different in the new one."""
-    key = ["license_nbr", "due_date"]
-    j = old.merge(new, on=key, how="left", suffixes=("", "_new"), indicator=True)
-    gone = (j._merge != "both").sum()
-    diff = sum((j[c].astype(str) != j[f"{c}_new"].astype(str))[j._merge == "both"].sum()
-               for c in LEDGER_COLS if c not in key)
-    return int(gone + diff)
+def prefix_hash(lines: list[str], rows: int) -> str:
+    """SHA-256 of the header and the first `rows` lines of the ledger, exactly as written."""
+    return hashlib.sha256("".join(lines[:rows + 1]).encode()).hexdigest()
+
+
+def commit(pulled: date):
+    lines = LEDGER.read_text().splitlines(keepends=True)
+    old = COMMITS.read_text() if COMMITS.exists() else "scored_on,rows,sha256\n"
+    COMMITS.write_text(old + f"{pulled},{len(lines) - 1},{prefix_hash(lines, len(lines) - 1)}\n")
+
+
+def bad_commitments(lines: list[str], commits: pd.DataFrame) -> list[str]:
+    return [f"{r.scored_on} ({r.rows} rows)" for r in commits.itertuples()
+            if r.rows > len(lines) - 1 or prefix_hash(lines, r.rows) != r.sha256]
 
 
 def verify():
-    r = subprocess.run(["git", "show", "HEAD:forecast/ledger.csv"], cwd=ROOT, capture_output=True, text=True)
-    if r.returncode != 0:
-        print("verify: no committed ledger yet")
+    if not LEDGER.exists():
+        print("verify: the ledger is not here (it is kept out of git); skipped")
         return
-    n = changed_rows(read_ledger(r.stdout), read_ledger())
-    assert n == 0, f"{n} committed ledger rows were changed or removed; the ledger is append-only"
-    print("verify: committed ledger rows unchanged")
+    bad = bad_commitments(LEDGER.read_text().splitlines(keepends=True), pd.read_csv(COMMITS))
+    assert not bad, f"ledger no longer matches its published hashes at: {', '.join(bad)}; it is append-only"
+    print("verify: the ledger matches every published hash")
 
 
 def boot_diff(a, b, t, y, share=0.10):
@@ -413,9 +421,9 @@ def self_check():
     led = pd.DataFrame({"license_nbr": ["1", "2"], "industry": ["a", "a"], "due_date": [date(2027, 1, 1)] * 2,
                         "features_as_of": [date(2026, 10, 3)] * 2, "scored_on": [date(2026, 12, 7)] * 2,
                         "p_logistic": [.1, .2], "p_gbm": [.1, .2], "rule_score": [.3, .3], "tie": [.5, .6]})
-    assert changed_rows(led, pd.concat([led, led.assign(license_nbr=["3", "4"])])) == 0
-    assert changed_rows(led, led.assign(p_gbm=[.1, .25])) == 1
-    assert changed_rows(led, led.iloc[:1]) == 1
+    lines = ["h\n", "a\n", "b\n"]
+    cm = pd.DataFrame({"scored_on": ["x"], "rows": [1], "sha256": [prefix_hash(lines, 1)]})
+    assert not bad_commitments(lines + ["c\n"], cm) and bad_commitments(["h\n", "A\n", "b\n"], cm)
     t = tie(pd.Series(["A1", "A2", "A1"]))
     assert t[0] == t[2] and 0 <= t.min() and t.max() < 1
     # the boosted model must learn an interaction the main-effects logistic cannot
