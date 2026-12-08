@@ -401,8 +401,9 @@ Databricks Free Edition: ingest locally, upload the parquet to a Unity Catalog v
 `uv run dbt build --target databricks`. The step-by-step checklist is in
 [`docs/databricks.md`](docs/databricks.md).
 
-The repository is private for now. The site goes live on GitHub Pages once it is public and
-Settings > Pages > Source is set to GitHub Actions; `pages.yml` deploys `site/` on every change and after each weekly refresh.
+The repository is private for now, and the deploy job is skipped until the repository variable
+`PAGES_ENABLED` is `true`. To publish: make the repository public (recreated, see
+`docs/governance.md`), set Settings > Pages > Source to GitHub Actions, then set the variable; `pages.yml` deploys `site/` on every change and after each weekly refresh.
 
 Status: DuckDB verified end to end. Databricks parses, not run. Neither workflow has run on
 GitHub yet.

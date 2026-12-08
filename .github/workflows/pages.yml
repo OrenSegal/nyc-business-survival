@@ -16,6 +16,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    # Off until the repository variable PAGES_ENABLED is "true" (Pages needs a public repo on this plan).
+    if: vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
