@@ -1,0 +1,32 @@
+# 2027 renewal forecast (docs/prereg-renewal-2.md)
+
+Three rankers were frozen on the 2026-12-07 pull from 25,581 resolved 2025-26 renewals (20.9% not renewed): the type rule, the addendum 1 logistic model, and a gradient-boosted challenger. Their file hashes are in `forecast/manifest.json`; the refresh checks them before every use.
+
+Latest pull: 2026-12-07. Licenses scored so far: 14,755. The verdicts are due at the first refresh on or after 2028-02-01.
+
+| Type | Due | Cohort now | Scored | Scored on | Scored from | Graded from | Status |
+|---|---|---|---|---|---|---|---|
+| Debt Collection Agency | 2027-01-31 | 1,330 | 1330 | 2026-12-07 | 2026-11-02 | 2027-05-01 | scored, waiting |
+| Home Improvement Contractor | 2027-02-28 | 13,425 | 13425 | 2026-12-07 | 2026-11-30 | 2027-05-29 | scored, waiting |
+| Dealer In Products For The Disabled | 2027-03-15 | 1,708 | - | - | 2026-12-15 | 2027-06-13 | not yet scored |
+| Garage & Parking Lot | 2027-03-31 | 1,655 | - | - | 2026-12-31 | 2027-06-29 | not yet scored |
+| Pawnbroker | 2027-04-30 | 274 | - | - | 2027-01-30 | 2027-07-29 | not yet scored |
+| Scrap Metal Processor | 2027-06-30 | 81 | - | - | 2027-04-01 | 2027-09-28 | not yet scored |
+| Secondhand Dealer - Auto | 2027-07-31 | 440 | - | - | 2027-05-02 | 2027-10-29 | not yet scored |
+| Secondhand Dealer - General | 2027-07-31 | 4,006 | - | - | 2027-05-02 | 2027-10-29 | not yet scored |
+| Car Wash | 2027-10-31 | 180 | - | - | 2027-08-02 | 2028-01-29 | not yet scored |
+| Pedicab Business | 2027-11-01 | 44 | - | - | 2027-08-03 | 2028-01-30 | not yet scored |
+
+No due date has reached its grading date, so there is no forecast result yet.
+
+## Exploratory, post hoc: the challenger on the spent addendum 1 split
+
+Fit on 25,731 2023-24 renewals, scored on 25,581 2025-26 renewals that were already seen. This decides nothing; it is here so the challenger is not a black box. Ties are broken by a hash of the license number here, so the logistic figures can differ from addendum 1's by a tenth of a point.
+
+| Contact the top | Rule | Logistic | Boosted |
+|---|---|---|---|
+| 5% | 7.0% | 9.0% | 8.5% |
+| 10% | 13.6% | 16.1% | 16.2% |
+| 20% | 25.3% | 28.5% | 29.3% |
+
+AUC: rule 0.547, logistic 0.598, boosted 0.604. Brier: logistic 0.1621, boosted 0.1620. Calibration slope: logistic 0.81, boosted 0.73.

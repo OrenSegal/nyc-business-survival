@@ -103,14 +103,15 @@ models:
   - name: mart_renewal_cohort
     description: >
       One row per premises license and renewal date, for the renewal test in
-      docs/prereg-renewal.md. Train and test renewal dates are two years apart per license type.
+      docs/prereg-renewal.md and the 2027 forecast in docs/prereg-renewal-2.md. Train, test and
+      forecast renewal dates are two years apart per license type.
       Features are as known 90 days before the renewal; not_renewed is null when unresolved.
     columns:
       - name: split
         data_tests:
           - accepted_values:
               arguments:
-                values: ['train', 'test']
+                values: ['train', 'test', 'forecast']
       - name: years_licensed
         data_tests:
           - not_null

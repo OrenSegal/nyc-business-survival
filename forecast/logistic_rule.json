@@ -1,0 +1,96 @@
+{
+ "beta": [
+  -0.8040959170635333,
+  0.3947824139482361,
+  0.13398963322954138,
+  -0.2717920936426788,
+  -0.4766866626331708,
+  -0.06340933930689259,
+  -0.6095194822589585,
+  -0.37783897525812055,
+  -0.924212451034882,
+  -0.703796926074291,
+  -1.1888620233118061,
+  0.010354717000140528,
+  0.05276528205291563,
+  0.36857439692692845,
+  0.6765916546778717,
+  0.015837118675779905,
+  -0.16010620077391843,
+  -0.07414672363122994,
+  -0.1647256511654963,
+  -0.17427669698214837,
+  -0.3910951398672312,
+  -0.6565890804516877,
+  0.04293314109709502,
+  -0.3110978507303987,
+  -0.09642459398653036
+ ],
+ "bor_rate": {
+  "Bronx": 0.22098306484923586,
+  "Brooklyn": 0.23086124401913877,
+  "Manhattan": 0.18004223864836325,
+  "Queens": 0.2100031555695803,
+  "Staten Island": 0.18187311178247734,
+  "Unknown": 0.20806947711235751
+ },
+ "ind_rate": {
+  "Car Wash": 0.23880597014925373,
+  "Dealer In Products For The Disabled": 0.30931174089068825,
+  "Debt Collection Agency": 0.2275711159737418,
+  "Employment Agency": 0.16165413533834586,
+  "Garage & Parking Lot": 0.14066666666666666,
+  "Home Improvement Contractor": 0.19944658850942984,
+  "Horse Drawn Cab Owner": 0.1111111111111111,
+  "Pawnbroker": 0.12177121771217712,
+  "Pedicab Business": 0.11304347826086956,
+  "Process Serving Agency": 0.10619469026548672,
+  "Scrap Metal Processor": 0.07792207792207792,
+  "Secondhand Dealer - Auto": 0.19595959595959597,
+  "Secondhand Dealer - General": 0.20346880662697386,
+  "Stoop Line Stand": 0.2854230377166157,
+  "Tow Truck Company": 0.3257328990228013
+ },
+ "levels": {
+  "borough": [
+   "Bronx",
+   "Brooklyn",
+   "Manhattan",
+   "Queens",
+   "Staten Island",
+   "Unknown"
+  ],
+  "has_other_license": [
+   "False",
+   "True"
+  ],
+  "has_valid_bbl": [
+   "False",
+   "True"
+  ],
+  "industry": [
+   "Car Wash",
+   "Dealer In Products For The Disabled",
+   "Debt Collection Agency",
+   "Employment Agency",
+   "Garage & Parking Lot",
+   "Home Improvement Contractor",
+   "Horse Drawn Cab Owner",
+   "Pawnbroker",
+   "Pedicab Business",
+   "Process Serving Agency",
+   "Scrap Metal Processor",
+   "Secondhand Dealer - Auto",
+   "Secondhand Dealer - General",
+   "Stoop Line Stand",
+   "Tow Truck Company"
+  ],
+  "years_licensed": [
+   "2 to 4",
+   "4 to 8",
+   "8 or more",
+   "under 2"
+  ]
+ },
+ "overall": 0.20913959579375319
+}

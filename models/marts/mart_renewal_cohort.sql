@@ -1,4 +1,5 @@
--- Renewal cohorts for docs/prereg-renewal.md. One row per license and renewal date (train or test).
+-- Renewal cohorts for docs/prereg-renewal.md (train, test) and docs/prereg-renewal-2.md (forecast).
+-- One row per license and renewal date.
 -- Features are as known 90 days before the renewal date; the outcome is the renewal itself.
 with lic as (
     select s.license_nbr, s.business_unique_id, s.industry, s.borough, s.issue_date, s.end_date,
@@ -14,6 +15,11 @@ dates as (
     select industry, 'test' as split, cast(d_test as date) as due_date from {{ ref('renewal_schedule') }}
     union all
     select industry, 'train', cast(d_train as date) from {{ ref('renewal_schedule') }}
+    union all
+    -- docs/prereg-renewal-2.md: the next renewal after a 2025 test date, not yet happened at the pull
+    select industry, 'forecast', cast({{ dbt.dateadd('year', 2, 'cast(d_test as date)') }} as date)
+    from {{ ref('renewal_schedule') }}
+    where year(cast(d_test as date)) = 2025
 ),
 
 cohort as (

@@ -1,0 +1,20 @@
+{
+ "frozen_on_pull": "2026-12-07",
+ "training_rows": 25581,
+ "training_nonrenewal": 0.2091,
+ "sklearn": "1.9.1",
+ "gbm_params": {
+  "learning_rate": 0.05,
+  "max_iter": 300,
+  "max_leaf_nodes": 15,
+  "min_samples_leaf": 200,
+  "l2_regularization": 1.0,
+  "early_stopping": false,
+  "random_state": 7,
+  "categorical_features": "from_dtype"
+ },
+ "sha256": {
+  "gbm.pkl": "800e753b79a2c7652739d50a21e5721c91e50d4e6741f939bc638ccb07b04ba9",
+  "logistic_rule.json": "dea7ebc7ca1a168e3955e6bb24430fb529ca98409bcc3af7c30f5f7968ebde16"
+ }
+}

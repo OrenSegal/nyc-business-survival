@@ -32,11 +32,16 @@ jobs:
       - run: uv run python ingest/history.py save
       - run: uv run python analysis/analyze.py
       - run: uv run python analysis/renewal.py
+      # docs/prereg-renewal-2.md: score cohorts at their date minus 90 days with the frozen rankers,
+      # fail if any committed ledger row changed, then grade what has resolved.
+      - run: uv run python analysis/forecast.py score
+      - run: uv run python analysis/forecast.py verify
+      - run: uv run python analysis/forecast.py grade
       - name: commit what changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
-          git add history site/data site/og.png exports analysis/results.md analysis/renewal.md charts
+          git add history site/data site/og.png exports analysis/results.md analysis/renewal.md analysis/forecast.md forecast charts
           git diff --cached --quiet || git commit -m "Weekly refresh $(date -u +%F)"
           git push
   deploy:

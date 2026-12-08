@@ -78,7 +78,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </head>
 <body>
 <header><div class="wrap"><span class="mark">NYC business survival</span>
-<nav class="scroll" aria-label="Sections"><a href="#where">Where</a><a href="#who">Who</a><a href="#map">Map</a><a href="#act">Outreach</a><a href="#renewal">Renewal</a><a href="#complaints">Complaints</a><a href="#pipeline">Pipeline</a><a href="#limits">Limits</a></nav></div></header>
+<nav class="scroll" aria-label="Sections"><a href="#where">Where</a><a href="#who">Who</a><a href="#map">Map</a><a href="#act">Outreach</a><a href="#renewal">Renewal</a><a href="#forecast">Forecast</a><a href="#complaints">Complaints</a><a href="#pipeline">Pipeline</a><a href="#limits">Limits</a></nav></div></header>
 
 <main>
 <section class="band"><div class="wrap hero">
@@ -132,6 +132,14 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
  </div>
  <div class="label" style="margin-top:22px">EACH LICENSE TYPE RENEWS ON ITS OWN DATE (TYPES WITH 150 OR MORE LICENSES DUE)</div>
  <div class="scroll"><table class="stack" id="t-ren"></table></div>
+</div></section>
+
+<section class="band" id="forecast"><div class="wrap">
+ <div class="label">THE 2027 FORECAST, PRE-REGISTERED</div><h2>Scores written down before the renewals happen</h2>
+ <p id="fc-p"></p>
+ <p class="verdict" id="fc-verdict"></p>
+ <div class="label" style="margin-top:22px">SCHEDULE (TYPES WITH 150 OR MORE LICENSES DUE)</div>
+ <div class="scroll"><table class="stack" id="t-fc"></table></div>
 </div></section>
 
 <section class="band" id="complaints"><div class="wrap">
@@ -344,9 +352,20 @@ function renewal() {
     rows.map(t => `<tr><td>${esc(t.industry)}</td><td>${MD(t.due)}</td><td class="n">${num(t.n)} <span class="cap">(${t.due.slice(0, 4)})</span></td><td class="n">${t.train ? pct(t.train.rate) : 'n/a'}</td><td class="n">${pct(t.rate)}</td></tr>`).join('') + '</tbody>';
 }
 
+function forecast() {
+  const f = D.forecast; if (!f) return;
+  $('#fc-p').textContent = `The renewal test above was graded on renewals that had already happened. This one is graded on renewals that had not. On the ${f.frozen_on} pull, three rankers were fit on ${num(f.training_rows)} resolved renewals and frozen with their file hashes: the type rule, the logistic model and a gradient-boosted challenger. Each 2027 renewal of ${f.types_total} license types is scored 90 days before its date and written to a ledger that the weekly refresh may add to but not change. ${num(f.scored)} licenses are scored so far.`;
+  const r = f.result;
+  $('#fc-verdict').textContent = !r ? `No result yet. The first renewal is graded 90 days after its date; the verdicts come at the first refresh on or after ${f.verdict_on}.`
+    : f.final ? `Verdict A (model against rule): ${r.verdict_a}. Verdict B (boosted against logistic): ${r.verdict_b}.`
+    : `Interim, descriptive: on ${num(r.n)} graded renewals, contacting the top 10% reaches ${pct(r.rule_10)} of lapses by type rule, ${pct(r.logistic_10)} by the logistic model and ${pct(r.gbm_10)} by the boosted model. The verdicts come on or after ${f.verdict_on}.`;
+  $('#t-fc').innerHTML = '<thead><tr><th>License type</th><th>Due</th><th class="n">Licenses due</th><th>Scored on</th><th>Graded from</th><th>Status</th></tr></thead><tbody>' +
+    f.schedule.map(t => `<tr><td>${esc(t.industry)}</td><td>${t.due}</td><td class="n">${num(t.cohort)}</td><td>${t.scored_on || 'from ' + t.score_from}</td><td>${t.grade_from}</td><td>${esc(t.status)}</td></tr>`).join('') + '</tbody>';
+}
+
 function drawAll() { if (!D) return; drawTrap(); drawBoro(); drawInd(); drawMap(); complaints(); }
 Promise.all([fetch('data/site.json').then(r => r.json()), fetch('data/nta2020.geojson').then(r => r.json())]).then(([d, g]) => {
-  D = d; GEO = g; text(); tables(); renewal(); drawAll();
+  D = d; GEO = g; text(); tables(); renewal(); forecast(); drawAll();
   const ro = new ResizeObserver(() => drawAll()); ['#f-trap', '#f-boro', '#f-map'].forEach(s => ro.observe($(s)));
   $('#leg-b').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; const k = b.dataset.b; shownBoro.has(k) ? shownBoro.delete(k) : shownBoro.add(k); drawBoro(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);

@@ -20,8 +20,12 @@ jobs:
       - run: uv run python analysis/analyze.py --check
       # The renewal test's fit, ranking and bootstrap run end to end, plus their self-checks.
       - run: uv run python analysis/renewal.py --check
+      # The forecast's ledger and freeze logic self-check; the frozen files must match their hashes.
+      - run: uv run python analysis/forecast.py --check
+      - run: |
+          python3 -c "import hashlib, json; m = json.load(open('forecast/manifest.json')); bad = [n for n, h in m['sha256'].items() if hashlib.sha256(open('forecast/' + n, 'rb').read()).hexdigest() != h]; assert not bad, bad"
       # The committed site data must exist and carry every block the page reads.
       - run: |
-          python3 -c "import json; d = json.load(open('site/data/site.json')); json.load(open('site/data/nta2020.geojson')); missing = {'facts', 'all', 'boroughs', 'industries', 'segments', 'nta', 'qa', 'curves', 'renewal'} - d.keys(); assert not missing, missing"
+          python3 -c "import json; d = json.load(open('site/data/site.json')); json.load(open('site/data/nta2020.geojson')); missing = {'facts', 'all', 'boroughs', 'industries', 'segments', 'nta', 'qa', 'curves', 'renewal', 'forecast'} - d.keys(); assert not missing, missing"
       # The Databricks target must at least compile.
       - run: uv run dbt parse --target databricks

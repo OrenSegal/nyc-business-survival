@@ -12,4 +12,5 @@ dependencies = [
     "pandas",
     "lifelines",
     "matplotlib",
+    "scikit-learn>=1.9.1",
 ]

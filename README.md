@@ -25,6 +25,10 @@ top 10%, against 13.6% for ranking by license type and 10% at random. That misse
 set in advance: ranking licenses before a renewal adds little over contacting everyone due.
 Whether outreach changes renewals was not tested.**
 
+**A third, still open: the same rankers, frozen on 2026-12-07, have scored 2027 renewals that had
+not happened yet ([`docs/prereg-renewal-2.md`](docs/prereg-renewal-2.md)). The weekly refresh
+grades them as the dates pass; the verdicts are due in February 2028. There is no result yet.**
+
 The results are also a website ([`site/`](site/), static HTML and d3, deployed to GitHub
 Pages by the weekly refresh) and a per-neighborhood feed for Scouted, my pre-opening venue
 briefing service, keyed to the same 2020 neighborhoods ([`exports/scouted/`](exports/scouted/),
@@ -165,6 +169,32 @@ signal is tenure: 28.8% of licenses under two years old lapsed at the test renew
 16.1% of those held eight years or more. Types differ less than Part 1 suggests once each is
 compared at one renewal: test rates run from 7.8% to 32.6%, and the six largest types sit
 between 14% and 31%.
+
+## A forecast graded on renewals that had not happened (addendum 2, pre-registered)
+
+The 2025-26 renewals are spent: every choice above was made after seeing them, so a new model
+judged on them would prove little. Addendum 2 was committed (e1dcd11) before any of the
+following was fit. On the 2026-12-07 pull, three rankers were fit on the 25,581 resolved 2025-26
+renewals and frozen in [`forecast/`](forecast/), with SHA-256 hashes in `manifest.json`: the
+type rule, the addendum 1 logistic model, and a gradient-boosted challenger (scikit-learn
+`HistGradientBoostingClassifier`, settings fixed in the addendum, no tuning).
+
+Each 2027 renewal of the 10 types whose last test date was in 2025 is scored at the first
+refresh on or after its date minus 90 days, with features as of that day, and appended to
+[`forecast/ledger.csv`](forecast/ledger.csv). The refresh fails if a committed ledger row
+changes or a frozen file no longer matches its hash. Each date is graded 90 days after it; the
+verdicts (logistic against the rule, by the addendum 1 bars; boosted against logistic, by at
+least 2 points with an interval above 0 and calibration passing) use all 2027 dates pooled, at
+the first refresh on or after 2028-02-01. Status and schedule in
+[`analysis/forecast.md`](analysis/forecast.md).
+
+So far 14,755 licenses are scored: Debt Collection Agency (due 2027-01-31) and Home Improvement
+Contractor (2027-02-28). No date has been graded.
+
+Post hoc, and deciding nothing: fit on 2023-24 and scored on the spent 2025-26 renewals, the
+boosted model reaches 16.2% of lapses at 10% contacted, the same as the logistic model (16.1%
+with this tie-break), with AUC 0.604 against 0.598 and a worse calibration slope (0.73 against
+0.81). On five features of a few levels each, there is little interaction for trees to find.
 
 ## Deviation from the plan
 
