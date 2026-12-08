@@ -29,6 +29,10 @@ Whether outreach changes renewals was not tested.**
 have scored 2027 renewals that had not happened yet ([`docs/prereg-renewal-2.md`](docs/prereg-renewal-2.md)). The weekly refresh
 grades them as the dates pass; the verdicts are due in February 2028. There is no result yet.**
 
+What the tests say is worth building, and for whom, is in [`docs/product.md`](docs/product.md): the
+value is in how many licenses lapse at each renewal date, not in who. The website leads with that
+2027 renewal planner ([`exports/planner/`](exports/planner/) has the same calendar as CSV).
+
 The results are also a website ([`site/`](site/), static HTML and d3, deployed to GitHub
 Pages by the weekly refresh once the repository is public) and a per-neighborhood feed for Scouted, my pre-opening venue
 briefing service, keyed to the same 2020 neighborhoods ([`exports/scouted/`](exports/scouted/),

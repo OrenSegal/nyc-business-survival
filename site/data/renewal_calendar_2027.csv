@@ -1,0 +1,9 @@
+license_type,due_date,licenses_due,last_lapse_rate,scored_on,forecast_lapses,low_80,high_80,model_lapses,actual_lapses,status
+Debt Collection Agency,2027-01-31,1330,0.2276,2026-12-07,303,162,349,301,,"scored, waiting"
+Home Improvement Contractor,2027-02-28,13425,0.1994,2026-12-07,2678,1435,3087,2639,,"scored, waiting"
+Dealer In Products For The Disabled,2027-03-15,1708,0.3093,,,,,,,not yet scored
+Garage & Parking Lot,2027-03-31,1655,0.1407,,,,,,,not yet scored
+Pawnbroker,2027-04-30,274,0.1218,,,,,,,not yet scored
+Secondhand Dealer - Auto,2027-07-31,440,0.196,,,,,,,not yet scored
+Secondhand Dealer - General,2027-07-31,4006,0.2035,,,,,,,not yet scored
+Car Wash,2027-10-31,180,0.2388,,,,,,,not yet scored

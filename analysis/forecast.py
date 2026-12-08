@@ -376,14 +376,16 @@ def write(res: dict, exp: dict, man: dict):
     act = {(c["industry"], c["due_date"]): c["actual"] for c in res["counts_graded"]}
     out = ROOT / "exports" / "planner"
     out.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame([{
+    cal = pd.DataFrame([{
         "license_type": x["industry"], "due_date": x["due"], "licenses_due": x["cohort"],
         "last_lapse_rate": round(rates.get(x["industry"], float("nan")), 4), "scored_on": x["scored_on"],
         "forecast_lapses": round(cnt[k]["naive"]) if (k := (x["industry"], x["due"])) in cnt else None,
         "low_80": round(cnt[k]["lo"]) if k in cnt else None, "high_80": round(cnt[k]["hi"]) if k in cnt else None,
         "model_lapses": round(cnt[k]["model"]) if k in cnt else None, "actual_lapses": act.get(k),
         "status": x["status"]} for x in res["schedule"] if x["cohort"] >= 150
-    ]).astype({c: "Int64" for c in ("forecast_lapses", "low_80", "high_80", "model_lapses", "actual_lapses")}).to_csv(out / "renewal_calendar_2027.csv", index=False)
+    ]).astype({c: "Int64" for c in ("forecast_lapses", "low_80", "high_80", "model_lapses", "actual_lapses")})
+    cal.to_csv(out / "renewal_calendar_2027.csv", index=False)
+    cal.to_csv(ROOT / "site" / "data" / "renewal_calendar_2027.csv", index=False)  # the site's download link
     print("wrote analysis/forecast.md, the forecast block of site/data/site.json and exports/planner/")
 
 
