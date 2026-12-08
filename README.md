@@ -25,12 +25,12 @@ top 10%, against 13.6% for ranking by license type and 10% at random. That misse
 set in advance: ranking licenses before a renewal adds little over contacting everyone due.
 Whether outreach changes renewals was not tested.**
 
-**A third, still open: the same rankers, frozen on 2026-12-07, have scored 2027 renewals that had
-not happened yet ([`docs/prereg-renewal-2.md`](docs/prereg-renewal-2.md)). The weekly refresh
+**A third, still open: the same methods, refit on the 2025-26 renewals and frozen on 2026-12-07,
+have scored 2027 renewals that had not happened yet ([`docs/prereg-renewal-2.md`](docs/prereg-renewal-2.md)). The weekly refresh
 grades them as the dates pass; the verdicts are due in February 2028. There is no result yet.**
 
 The results are also a website ([`site/`](site/), static HTML and d3, deployed to GitHub
-Pages by the weekly refresh) and a per-neighborhood feed for Scouted, my pre-opening venue
+Pages by the weekly refresh once the repository is public) and a per-neighborhood feed for Scouted, my pre-opening venue
 briefing service, keyed to the same 2020 neighborhoods ([`exports/scouted/`](exports/scouted/),
 contract in [`docs/scouted-integration.md`](docs/scouted-integration.md)). To view the site
 locally: `python3 -m http.server -d site`.
@@ -194,7 +194,8 @@ Contractor (2027-02-28). No date has been graded.
 Post hoc, and deciding nothing: fit on 2023-24 and scored on the spent 2025-26 renewals, the
 boosted model reaches 16.2% of lapses at 10% contacted, the same as the logistic model (16.1%
 with this tie-break), with AUC 0.604 against 0.598 and a worse calibration slope (0.73 against
-0.81). On five features of a few levels each, there is little interaction for trees to find.
+0.81). Whether that is because five coarse features leave little interaction to find was not
+tested.
 
 ## Deviation from the plan
 
@@ -323,6 +324,11 @@ or flag it before a wrong number ships:
   identities (one stratum gives the crude ratio and its textbook variance; strata with equal
   ratios give exactly that ratio); the renewal script checks its logistic fit, capture and AUC
   on data with known answers.
+- **The forecast cannot be quietly redone.** The refresh fails if a frozen ranker no longer
+  matches its SHA-256 or if any committed row of `forecast/ledger.csv` changed; CI loads the
+  frozen files on Linux and must reproduce 15 golden scores to 1e-9, and grades a synthetic
+  resolved cohort end to end. The verdict is written once to `forecast/verdict.json` and read
+  back, never recomputed.
 
 A clean-clone run of the refresh steps found two bugs that local runs hid: dlt kept its state in
 `~/.dlt`, so a second checkout wrote into the first, and `.gitignore` excluded `site/data`, so
@@ -391,8 +397,8 @@ Databricks Free Edition: ingest locally, upload the parquet to a Unity Catalog v
 `uv run dbt build --target databricks`. The step-by-step checklist is in
 [`docs/databricks.md`](docs/databricks.md).
 
-The site goes live on GitHub Pages once the repo is pushed and Settings > Pages > Source is set
-to GitHub Actions; `pages.yml` deploys `site/` on every change and after each weekly refresh.
+The repository is private for now. The site goes live on GitHub Pages once it is public and
+Settings > Pages > Source is set to GitHub Actions; `pages.yml` deploys `site/` on every change and after each weekly refresh.
 
 Status: DuckDB verified end to end. Databricks parses, not run. Neither workflow has run on
 GitHub yet.

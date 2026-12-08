@@ -1,8 +1,8 @@
 # 2027 renewal forecast (docs/prereg-renewal-2.md)
 
-Three rankers were frozen on the 2026-12-07 pull from 25,581 resolved 2025-26 renewals (20.9% not renewed): the type rule, the addendum 1 logistic model, and a gradient-boosted challenger. Their file hashes are in `forecast/manifest.json`; the refresh checks them before every use.
+Three rankers were refit on 25,581 resolved 2025-26 renewals (20.9% not renewed) and frozen on the 2026-12-07 pull: the type rule and the logistic model, by the same methods as addendum 1, and a gradient-boosted challenger. Their file hashes are in `forecast/manifest.json`; the refresh checks them before every use.
 
-Latest pull: 2026-12-07. Licenses scored so far: 14,755. The verdicts are due at the first refresh on or after 2028-02-01.
+Latest pull: 2026-12-07. Licenses scored so far: 14,755. The verdicts are fixed at the first refresh on or after 2028-02-01.
 
 | Type | Due | Cohort now | Scored | Scored on | Scored from | Graded from | Status |
 |---|---|---|---|---|---|---|---|
@@ -16,6 +16,8 @@ Latest pull: 2026-12-07. Licenses scored so far: 14,755. The verdicts are due at
 | Secondhand Dealer - General | 2027-07-31 | 4,006 | - | - | 2027-05-02 | 2027-10-29 | not yet scored |
 | Car Wash | 2027-10-31 | 180 | - | - | 2027-08-02 | 2028-01-29 | not yet scored |
 | Pedicab Business | 2027-11-01 | 44 | - | - | 2027-08-03 | 2028-01-30 | not yet scored |
+
+At graded dates: 0 ledger rows no longer in the cohort, 0 cohort rows not in the ledger, 0 unresolved; all left out of grading.
 
 No due date has reached its grading date, so there is no forecast result yet.
 

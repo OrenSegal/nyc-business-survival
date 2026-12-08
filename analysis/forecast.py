@@ -190,11 +190,16 @@ def evaluate(g: pd.DataFrame, boot=True) -> dict:
     return out
 
 
-def grade(df: pd.DataFrame, pulled: date) -> dict:
-    led = read_ledger()
-    fc = df[df.split == "forecast"][["license_nbr", "due_date", "not_renewed"]]
-    sched = (df[df.split == "forecast"].groupby(["industry", "due_date"]).size()
-             .rename("cohort").reset_index().sort_values("due_date"))
+def verdicts(g: pd.DataFrame, unresolved: pd.DataFrame) -> dict:
+    """Both pre-registered verdicts, and the same with unresolved rows counted as not renewed."""
+    main_ = evaluate(g)
+    sens = evaluate(pd.concat([g, unresolved.assign(not_renewed=1.0)])) if len(unresolved) else main_
+    return {"main": main_, "unresolved_as_lapsed": {k: sens[k] for k in ("verdict_a", "verdict_b")}}
+
+
+def grade(df: pd.DataFrame, led: pd.DataFrame, pulled: date, verdict_file: Path = DIR / "verdict.json") -> dict:
+    fc = df[df.split == "forecast"][["license_nbr", "industry", "due_date", "not_renewed"]]
+    sched = (fc.groupby(["industry", "due_date"]).size().rename("cohort").reset_index().sort_values("due_date"))
     scored = led.groupby(["industry", "due_date"]).agg(scored=("license_nbr", "size"),
                                                         scored_on=("scored_on", "min")).reset_index()
     sched = sched.merge(scored, on=["industry", "due_date"], how="left")
@@ -208,16 +213,29 @@ def grade(df: pd.DataFrame, pulled: date) -> dict:
                      "scored_on": None if pd.isna(r.scored_on) else str(r.scored_on),
                      "score_from": str(r.due_date - timedelta(days=90)),
                      "grade_from": str(r.due_date + GRADE_LAG), "status": st})
-    graded_dates = {(x["industry"], x["due"]) for x in rows if x["status"] == "graded"}
-    g = led[[(i, str(d)) in graded_dates for i, d in zip(led.industry, led.due_date)]]
-    g = g.merge(fc, on=["license_nbr", "due_date"], how="left", indicator=True)
+    graded = {(x["industry"], x["due"]) for x in rows if x["status"] == "graded"}
+    in_graded = lambda d: [(i, str(x)) in graded for i, x in zip(d.industry, d.due_date)]
+    g = led[in_graded(led)].merge(fc.drop(columns="industry"), on=["license_nbr", "due_date"],
+                                  how="left", indicator=True)
+    fc_g = fc[in_graded(fc)]
     out = {"pulled": str(pulled), "verdict_on": str(VERDICT_ON), "schedule": rows,
            "dropped_gone": int((g._merge == "left_only").sum()),
-           "unresolved": int(((g._merge == "both") & g.not_renewed.isna()).sum())}
-    g = g[g._merge == "both"].dropna(subset=["not_renewed"])
+           "missing_from_ledger": int(len(fc_g) - fc_g.merge(led[["license_nbr", "due_date"]]).shape[0]),
+           "unresolved": int(((g._merge == "both") & g.not_renewed.isna()).sum()), "per_date": []}
+    g = g[g._merge == "both"]
+    unres, g = g[g.not_renewed.isna()], g.dropna(subset=["not_renewed"])
+    for (i, d), part in g.groupby(["industry", "due_date"]):
+        if part.not_renewed.nunique() == 2:
+            out["per_date"].append({"industry": i, "due": str(d)} | evaluate(part, boot=False))
     if len(g) and g.not_renewed.nunique() == 2:
-        out["interim"] = {k: v for k, v in evaluate(g, boot=pulled >= VERDICT_ON).items()}
-        out["final"] = pulled >= VERDICT_ON
+        out["interim"] = evaluate(g, boot=False)
+    out["final"] = pulled >= VERDICT_ON
+    if out["final"]:
+        # fixed once, at the first refresh on or after VERDICT_ON; later refreshes read it back
+        if not verdict_file.exists():
+            verdict_file.write_text(json.dumps({"graded_on_pull": str(pulled)} | verdicts(g, unres),
+                                               indent=1, default=float))
+        out["verdict"] = json.loads(verdict_file.read_text())
     return out
 
 
@@ -233,58 +251,97 @@ def pct(x):
     return f"{x * 100:.1f}%"
 
 
-def write(res: dict, exp: dict, man: dict):
+def report(res: dict, exp: dict, man: dict) -> tuple[str, dict]:
     sch = res["schedule"]
     n_scored = sum(x["scored"] or 0 for x in sch)
     lines = [
         "# 2027 renewal forecast (docs/prereg-renewal-2.md)", "",
-        f"Three rankers were frozen on the {man['frozen_on_pull']} pull from {man['training_rows']:,} "
-        f"resolved 2025-26 renewals ({pct(man['training_nonrenewal'])} not renewed): the type rule, "
-        "the addendum 1 logistic model, and a gradient-boosted challenger. Their file hashes are in "
-        "`forecast/manifest.json`; the refresh checks them before every use.", "",
+        f"Three rankers were refit on {man['training_rows']:,} resolved 2025-26 renewals "
+        f"({pct(man['training_nonrenewal'])} not renewed) and frozen on the {man['frozen_on_pull']} pull: "
+        "the type rule and the logistic model, by the same methods as addendum 1, and a gradient-boosted "
+        "challenger. Their file hashes are in `forecast/manifest.json`; the refresh checks them before every use.", "",
         f"Latest pull: {res['pulled']}. Licenses scored so far: {n_scored:,}. "
-        f"The verdicts are due at the first refresh on or after {res['verdict_on']}.", "",
+        f"The verdicts are fixed at the first refresh on or after {res['verdict_on']}.", "",
         "| Type | Due | Cohort now | Scored | Scored on | Scored from | Graded from | Status |",
         "|---|---|---|---|---|---|---|---|",
         *[f"| {x['industry']} | {x['due']} | {x['cohort']:,} | {x['scored'] or '-'} | {x['scored_on'] or '-'} "
           f"| {x['score_from']} | {x['grade_from']} | {x['status']} |" for x in sch], "",
+        f"At graded dates: {res['dropped_gone']} ledger rows no longer in the cohort, "
+        f"{res['missing_from_ledger']} cohort rows not in the ledger, {res['unresolved']} unresolved; "
+        "all left out of grading.", "",
     ]
-    if "interim" in res:
+    tab = lambda r: ["| Contact the top | Rule | Logistic | Boosted |", "|---|---|---|---|",
+                     *[f"| {s}% | {pct(r[f'rule_{s}'])} | {pct(r[f'logistic_{s}'])} | {pct(r[f'gbm_{s}'])} |"
+                       for s in (5, 10, 20)], ""]
+    if "verdict" in res:
+        v, r = res["verdict"], res["verdict"]["main"]
+        lines += [f"## Result, fixed on the {v['graded_on_pull']} pull: {r['n']:,} renewals, "
+                  f"{pct(r['nonrenew'])} not renewed", "", *tab(r),
+                  f"Logistic minus rule at 10%: 95% interval {r['a_lo'] * 100:+.1f} to {r['a_hi'] * 100:+.1f} points. "
+                  f"Boosted minus logistic: {r['b_lo'] * 100:+.1f} to {r['b_hi'] * 100:+.1f}. "
+                  f"Calibration slope: logistic {r['slope_logistic']:.2f}, boosted {r['slope_gbm']:.2f}.", "",
+                  f"**Verdict A: {r['verdict_a']}. Verdict B: {r['verdict_b']}.** With unresolved rows counted "
+                  f"as not renewed: A {v['unresolved_as_lapsed']['verdict_a']}, B {v['unresolved_as_lapsed']['verdict_b']}.", ""]
+    elif "interim" in res:
         r = res["interim"]
-        lines += [f"## {'Result' if res['final'] else 'Interim, descriptive'}: {r['n']:,} graded renewals, "
-                  f"{pct(r['nonrenew'])} not renewed", "",
-                  "| Contact the top | Rule | Logistic | Boosted |", "|---|---|---|---|",
-                  *[f"| {s}% | {pct(r[f'rule_{s}'])} | {pct(r[f'logistic_{s}'])} | {pct(r[f'gbm_{s}'])} |"
-                    for s in (5, 10, 20)], ""]
-        if res["final"]:
-            lines += [f"Verdict A: {r['verdict_a']}. Verdict B: {r['verdict_b']}.", ""]
+        lines += [f"## Interim, descriptive: {r['n']:,} graded renewals, {pct(r['nonrenew'])} not renewed", "", *tab(r)]
     else:
         lines += ["No due date has reached its grading date, so there is no forecast result yet.", ""]
+    if res["per_date"]:
+        lines += ["### By due date, descriptive", "", "| Type | Due | Renewals | Rule @10% | Logistic @10% | Boosted @10% |",
+                  "|---|---|---|---|---|---|",
+                  *[f"| {d['industry']} | {d['due']} | {d['n']:,} | {pct(d['rule_10'])} | {pct(d['logistic_10'])} "
+                    f"| {pct(d['gbm_10'])} |" for d in res["per_date"]], ""]
     lines += [
         "## Exploratory, post hoc: the challenger on the spent addendum 1 split", "",
         f"Fit on {exp['n_train']:,} 2023-24 renewals, scored on {exp['n']:,} 2025-26 renewals that "
         "were already seen. This decides nothing; it is here so the challenger is not a black box. "
         "Ties are broken by a hash of the license number here, so the logistic figures can differ from "
-        "addendum 1's by a tenth of a point.", "",
-        "| Contact the top | Rule | Logistic | Boosted |", "|---|---|---|---|",
-        *[f"| {s}% | {pct(exp[f'rule_{s}'])} | {pct(exp[f'logistic_{s}'])} | {pct(exp[f'gbm_{s}'])} |"
-          for s in (5, 10, 20)], "",
+        "addendum 1's by a tenth of a point.", "", *tab(exp),
         f"AUC: rule {exp['auc_rule']:.3f}, logistic {exp['auc_logistic']:.3f}, boosted {exp['auc_gbm']:.3f}. "
         f"Brier: logistic {exp['brier_logistic']:.4f}, boosted {exp['brier_gbm']:.4f}. Calibration slope: "
         f"logistic {exp['slope_logistic']:.2f}, boosted {exp['slope_gbm']:.2f}.", "",
     ]
-    (ROOT / "analysis" / "forecast.md").write_text("\n".join(lines))
+    keep = ("rule_10", "logistic_10", "gbm_10", "n", "nonrenew", "verdict_a", "verdict_b")
+    best = res["verdict"]["main"] if "verdict" in res else res.get("interim", {})
+    block = {"pulled": res["pulled"], "verdict_on": res["verdict_on"],
+             "frozen_on": man["frozen_on_pull"], "training_rows": man["training_rows"],
+             "schedule": [x for x in sch if x["cohort"] >= 150],
+             "types_total": len(sch), "scored": n_scored,
+             "result": {k: v for k, v in best.items() if k in keep} or None,
+             "final": "verdict" in res,
+             "exploratory": {k: exp[k] for k in ("rule_10", "logistic_10", "gbm_10", "auc_rule", "auc_logistic", "auc_gbm")}}
+    return "\n".join(lines), block
+
+
+def write(res: dict, exp: dict, man: dict):
+    text, block = report(res, exp, man)
+    (ROOT / "analysis" / "forecast.md").write_text(text)
     site = ROOT / "site" / "data" / "site.json"
     data = json.loads(site.read_text())
-    keep = ("rule_10", "logistic_10", "gbm_10", "n", "nonrenew", "verdict_a", "verdict_b")
-    data["forecast"] = {"pulled": res["pulled"], "verdict_on": res["verdict_on"],
-                        "frozen_on": man["frozen_on_pull"], "training_rows": man["training_rows"],
-                        "schedule": [x for x in sch if x["cohort"] >= 150],
-                        "types_total": len(sch), "scored": n_scored,
-                        "result": {k: v for k, v in res.get("interim", {}).items() if k in keep} or None,
-                        "final": res.get("final", False)}
+    data["forecast"] = block
     site.write_text(json.dumps(data, separators=(",", ":"), default=float))
     print("wrote analysis/forecast.md and the forecast block of site/data/site.json")
+
+
+GOLDEN = DIR / "golden.csv"
+
+
+def golden_rows() -> pd.DataFrame:
+    """Fixed feature rows spanning every level, no license data, for a load-and-reproduce check."""
+    m = json.loads((DIR / "logistic_rule.json").read_text())
+    lv = m["levels"]
+    n = max(len(v) for v in lv.values())
+    return pd.DataFrame({f: [lv[f][i % len(lv[f])] for i in range(n)] for f in FEATURES} | {"license_nbr": [f"G{i}" for i in range(n)]})
+
+
+def check_golden():
+    if not GOLDEN.exists():
+        return
+    want = pd.read_csv(GOLDEN, dtype=str)
+    got = predict(load_model(), want[FEATURES + ["license_nbr"]])
+    for c in ("p_logistic", "p_gbm", "rule_score"):
+        assert np.allclose(got[c].to_numpy(), want[c].astype(float).to_numpy(), atol=1e-9), c
 
 
 def self_check():
@@ -304,11 +361,35 @@ def self_check():
     df["not_renewed"] = (rng.random(n) < np.where((df.industry == "x") == (df.borough == "b"), .4, .05)).astype(float)
     p = predict(fit_all(df), df)
     assert auc(p.p_gbm.to_numpy(), df.not_renewed.to_numpy()) > auc(p.p_logistic.to_numpy(), df.not_renewed.to_numpy()) + .2
+    # grading end to end on a synthetic resolved cohort past the verdict date: both verdicts are
+    # written once and read back unchanged on a later pull
+    import tempfile
+    # cells chosen so the main-effects logistic ranks the wrong cell first and trees do not
+    rate = {("x", "b"): .05, ("x", "q"): .5, ("y", "b"): .5, ("y", "q"): .2}
+    df["not_renewed"] = (rng.random(n) < np.array([rate[k] for k in zip(df.industry, df.borough)])).astype(float)
+    p = predict(fit_all(df), df)
+    due = date(2027, 2, 28)
+    fc = df.assign(split="forecast", due_date=due, features_as_of=due - timedelta(days=90))
+    fc.loc[:9, "not_renewed"] = np.nan
+    sl = pd.concat([fc[["license_nbr", "industry", "due_date", "features_as_of"]].assign(scored_on=date(2026, 12, 7)),
+                    p], axis=1).iloc[5:]
+    with tempfile.TemporaryDirectory() as tmp:
+        vf = Path(tmp) / "verdict.json"
+        r1 = grade(fc, sl, date(2028, 2, 5), vf)
+        assert r1["unresolved"] == 5 and r1["missing_from_ledger"] == 5 and r1["dropped_gone"] == 0
+        assert r1["verdict"]["main"]["verdict_b"] == "switch", r1["verdict"]["main"]
+        text, block = report(r1, r1["interim"] | {"n_train": 1}, {"frozen_on_pull": "x", "training_rows": 1,
+                                                                    "training_nonrenewal": .2})
+        assert "Verdict A:" in text and block["final"] and block["result"]["verdict_b"] == "switch"
+        vf.write_text(vf.read_text().replace('"switch"', '"keep"'))
+        assert grade(fc, sl, date(2028, 3, 1), vf)["verdict"]["main"]["verdict_b"] == "keep"
+        assert "verdict" not in grade(fc, sl, date(2027, 6, 1), vf)
+    check_golden()
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", nargs="?", choices=["freeze", "score", "verify", "grade"])
+    ap.add_argument("cmd", nargs="?", choices=["freeze", "score", "verify", "grade", "golden"])
     ap.add_argument("--db", default=str(ROOT / "survival.duckdb"))
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
@@ -319,13 +400,18 @@ def main():
         return
     if a.cmd == "verify":
         return verify()
+    if a.cmd == "golden":
+        assert not GOLDEN.exists(), "golden rows already written"
+        g = golden_rows()
+        pd.concat([g, predict(load_model(), g)], axis=1).to_csv(GOLDEN, index=False, float_format="%.12f")
+        return print(f"wrote {len(g)} golden rows")
     df, pulled = load_cohort(a.db)
     if a.cmd == "freeze":
         freeze(df, pulled)
     elif a.cmd == "score":
         score(df, pulled)
     else:
-        write(grade(df, pulled), exploratory(df), json.loads((DIR / "manifest.json").read_text()))
+        write(grade(df, read_ledger(), pulled), exploratory(df), json.loads((DIR / "manifest.json").read_text()))
 
 
 if __name__ == "__main__":

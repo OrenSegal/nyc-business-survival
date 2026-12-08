@@ -67,4 +67,6 @@ score. Individual licenses are never scored.
 
 The same fixture rule as for Individual history applies to the CI sample: since 2026-12-08,
 `ingest/make_fixture.py` replaces Individual license numbers and business ids with a hash, and
-the committed sample was rewritten in history while the repository was still private.
+the committed sample was rewritten in history while the repository was private. A force-push
+leaves the old commits reachable on GitHub by hash, so the repository is to be recreated from
+the rewritten history before it is made public.
