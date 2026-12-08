@@ -33,6 +33,7 @@ LEDGER = DIR / "ledger.csv"
 SEED, BOOT = 7, 2000
 VERDICT_ON = date(2028, 2, 1)
 GRADE_LAG = timedelta(days=90)
+COUNT_BAND = (0.536, 1.153)  # docs/prereg-renewal-3.md: backtest 10th and 90th percentile of actual / naive
 GBM_PARAMS = dict(learning_rate=0.05, max_iter=300, max_leaf_nodes=15, min_samples_leaf=200,
                   l2_regularization=1.0, early_stopping=False, random_state=7,
                   categorical_features="from_dtype")
@@ -190,6 +191,22 @@ def evaluate(g: pd.DataFrame, boot=True) -> dict:
     return out
 
 
+def counts(rows: pd.DataFrame, rates: dict) -> pd.DataFrame:
+    """Addendum 3: per due date, naive (type rate x licenses) and model (sum of probabilities) counts."""
+    c = rows.assign(naive=rows.industry.map(rates)).groupby(["industry", "due_date"]).agg(
+        n=("license_nbr", "size"), naive=("naive", "sum"), model=("p_logistic", "sum"),
+        **({"actual": ("not_renewed", "sum")} if "not_renewed" in rows else {})).reset_index()
+    return c.assign(lo=c.naive * COUNT_BAND[0], hi=c.naive * COUNT_BAND[1])
+
+
+def count_verdict(c: pd.DataFrame) -> dict:
+    werr = {k: float((c[k] - c.actual).abs().sum() / c.actual.sum()) for k in ("naive", "model")}
+    pick = "model" if werr["model"] <= werr["naive"] - 0.01 else "naive"
+    return {"wape_naive": werr["naive"], "wape_model": werr["model"], "forecaster": pick,
+            "good_enough": werr[pick] <= 0.15, "inside_80": int(((c.actual >= c.lo) & (c.actual <= c.hi)).sum()),
+            "dates": len(c)}
+
+
 def verdicts(g: pd.DataFrame, unresolved: pd.DataFrame) -> dict:
     """Both pre-registered verdicts, and the same with unresolved rows counted as not renewed."""
     main_ = evaluate(g)
@@ -197,7 +214,10 @@ def verdicts(g: pd.DataFrame, unresolved: pd.DataFrame) -> dict:
     return {"main": main_, "unresolved_as_lapsed": {k: sens[k] for k in ("verdict_a", "verdict_b")}}
 
 
-def grade(df: pd.DataFrame, led: pd.DataFrame, pulled: date, verdict_file: Path = DIR / "verdict.json") -> dict:
+def grade(df: pd.DataFrame, led: pd.DataFrame, pulled: date, verdict_file: Path = DIR / "verdict.json",
+          rates: dict | None = None) -> dict:
+    if rates is None:
+        rates = json.loads((DIR / "logistic_rule.json").read_text())["ind_rate"]
     fc = df[df.split == "forecast"][["license_nbr", "industry", "due_date", "not_renewed"]]
     sched = (fc.groupby(["industry", "due_date"]).size().rename("cohort").reset_index().sort_values("due_date"))
     scored = led.groupby(["industry", "due_date"]).agg(scored=("license_nbr", "size"),
@@ -229,12 +249,16 @@ def grade(df: pd.DataFrame, led: pd.DataFrame, pulled: date, verdict_file: Path 
             out["per_date"].append({"industry": i, "due": str(d)} | evaluate(part, boot=False))
     if len(g) and g.not_renewed.nunique() == 2:
         out["interim"] = evaluate(g, boot=False)
+    # count forecasts for every scored date; actuals only where graded
+    out["counts"] = counts(led, rates).assign(due_date=lambda d: d.due_date.astype(str)).to_dict("records")
+    cg = counts(g, rates) if len(g) else pd.DataFrame()
+    out["counts_graded"] = cg.assign(due_date=lambda d: d.due_date.astype(str)).to_dict("records") if len(cg) else []
     out["final"] = pulled >= VERDICT_ON
     if out["final"]:
         # fixed once, at the first refresh on or after VERDICT_ON; later refreshes read it back
         if not verdict_file.exists():
-            verdict_file.write_text(json.dumps({"graded_on_pull": str(pulled)} | verdicts(g, unres),
-                                               indent=1, default=float))
+            verdict_file.write_text(json.dumps({"graded_on_pull": str(pulled)} | verdicts(g, unres)
+                                               | {"counts": count_verdict(cg)}, indent=1, default=float))
         out["verdict"] = json.loads(verdict_file.read_text())
     return out
 
@@ -243,8 +267,11 @@ def exploratory(df: pd.DataFrame) -> dict:
     """Post hoc: the challenger on the spent addendum 1 split. Decides nothing."""
     tr = df[df.split == "train"].dropna(subset=["not_renewed"]).reset_index(drop=True)
     te = df[df.split == "test"].dropna(subset=["not_renewed"]).reset_index(drop=True)
-    p = predict(fit_all(tr), te)
-    return evaluate(pd.concat([te[["not_renewed"]], p], axis=1), boot=False) | {"n_train": len(tr)}
+    m = fit_all(tr)
+    p = predict(m, te)
+    c = counts(pd.concat([te[["license_nbr", "industry", "due_date", "not_renewed"]], p], axis=1), m["ind_rate"])
+    return (evaluate(pd.concat([te[["not_renewed"]], p], axis=1), boot=False)
+            | {"n_train": len(tr), "count_backtest": count_verdict(c)})
 
 
 def pct(x):
@@ -287,6 +314,22 @@ def report(res: dict, exp: dict, man: dict) -> tuple[str, dict]:
         lines += [f"## Interim, descriptive: {r['n']:,} graded renewals, {pct(r['nonrenew'])} not renewed", "", *tab(r)]
     else:
         lines += ["No due date has reached its grading date, so there is no forecast result yet.", ""]
+    if res["counts"]:
+        cg = {(c["industry"], c["due_date"]): c for c in res["counts_graded"]}
+        lines += ["## How many will lapse (addendum 3)", "",
+                  "Naive: the type's 2025-26 rate times licenses scored. Model: the sum of frozen logistic "
+                  "probabilities. The 80% interval comes from how far types moved between the last two renewals.", "",
+                  "| Type | Due | Licenses | Naive | 80% interval | Model | Actual |", "|---|---|---|---|---|---|---|",
+                  *[f"| {c['industry']} | {c['due_date']} | {c['n']:,} | {c['naive']:,.0f} | {c['lo']:,.0f} to {c['hi']:,.0f} "
+                    f"| {c['model']:,.0f} | {cg[(c['industry'], c['due_date'])]['actual']:,.0f} |"
+                    if (c['industry'], c['due_date']) in cg else
+                    f"| {c['industry']} | {c['due_date']} | {c['n']:,} | {c['naive']:,.0f} | {c['lo']:,.0f} to {c['hi']:,.0f} "
+                    f"| {c['model']:,.0f} | not yet |" for c in res["counts"]], ""]
+        if "verdict" in res and "counts" in res["verdict"]:
+            cv = res["verdict"]["counts"]
+            lines += [f"**Plan with: {cv['forecaster']}** (weighted error naive {pct(cv['wape_naive'])}, model "
+                      f"{pct(cv['wape_model'])}; {'good enough' if cv['good_enough'] else 'not good enough'} by the 15% bar). "
+                      f"{cv['inside_80']} of {cv['dates']} dates inside their 80% interval.", ""]
     if res["per_date"]:
         lines += ["### By due date, descriptive", "", "| Type | Due | Renewals | Rule @10% | Logistic @10% | Boosted @10% |",
                   "|---|---|---|---|---|---|",
@@ -301,6 +344,8 @@ def report(res: dict, exp: dict, man: dict) -> tuple[str, dict]:
         f"AUC: rule {exp['auc_rule']:.3f}, logistic {exp['auc_logistic']:.3f}, boosted {exp['auc_gbm']:.3f}. "
         f"Brier: logistic {exp['brier_logistic']:.4f}, boosted {exp['brier_gbm']:.4f}. Calibration slope: "
         f"logistic {exp['slope_logistic']:.2f}, boosted {exp['slope_gbm']:.2f}.", "",
+        f"Counts, same split: weighted error {pct(exp['count_backtest']['wape_naive'])} for the naive type rate, "
+        f"{pct(exp['count_backtest']['wape_model'])} for the logistic model.", "",
     ]
     keep = ("rule_10", "logistic_10", "gbm_10", "n", "nonrenew", "verdict_a", "verdict_b")
     best = res["verdict"]["main"] if "verdict" in res else res.get("interim", {})
@@ -310,7 +355,11 @@ def report(res: dict, exp: dict, man: dict) -> tuple[str, dict]:
              "types_total": len(sch), "scored": n_scored,
              "result": {k: v for k, v in best.items() if k in keep} or None,
              "final": "verdict" in res,
-             "exploratory": {k: exp[k] for k in ("rule_10", "logistic_10", "gbm_10", "auc_rule", "auc_logistic", "auc_gbm")}}
+             "exploratory": {k: exp[k] for k in ("rule_10", "logistic_10", "gbm_10", "auc_rule", "auc_logistic", "auc_gbm",
+                                                 "count_backtest")},
+             "counts": [c for c in res["counts"] if c["n"] >= 150],
+             "counts_graded": [c for c in res["counts_graded"] if c["n"] >= 150],
+             "count_verdict": res.get("verdict", {}).get("counts")}
     return "\n".join(lines), block
 
 
@@ -375,15 +424,19 @@ def self_check():
                     p], axis=1).iloc[5:]
     with tempfile.TemporaryDirectory() as tmp:
         vf = Path(tmp) / "verdict.json"
-        r1 = grade(fc, sl, date(2028, 2, 5), vf)
+        rates = {"x": .3, "y": .3}
+        r1 = grade(fc, sl, date(2028, 2, 5), vf, rates)
+        assert r1["verdict"]["counts"]["dates"] == 2 and "forecaster" in r1["verdict"]["counts"]
         assert r1["unresolved"] == 5 and r1["missing_from_ledger"] == 5 and r1["dropped_gone"] == 0
         assert r1["verdict"]["main"]["verdict_b"] == "switch", r1["verdict"]["main"]
-        text, block = report(r1, r1["interim"] | {"n_train": 1}, {"frozen_on_pull": "x", "training_rows": 1,
+        text, block = report(r1, r1["interim"] | {"n_train": 1, "count_backtest": r1["verdict"]["counts"]}, {"frozen_on_pull": "x", "training_rows": 1,
                                                                     "training_nonrenewal": .2})
         assert "Verdict A:" in text and block["final"] and block["result"]["verdict_b"] == "switch"
         vf.write_text(vf.read_text().replace('"switch"', '"keep"'))
-        assert grade(fc, sl, date(2028, 3, 1), vf)["verdict"]["main"]["verdict_b"] == "keep"
-        assert "verdict" not in grade(fc, sl, date(2027, 6, 1), vf)
+        assert grade(fc, sl, date(2028, 3, 1), vf, rates)["verdict"]["main"]["verdict_b"] == "keep"
+        assert "verdict" not in grade(fc, sl, date(2027, 6, 1), vf, rates)
+    c = count_verdict(pd.DataFrame({"actual": [100., 50], "naive": [90., 50], "model": [100., 50], "lo": [80., 40], "hi": [99., 60]}))
+    assert abs(c["wape_naive"] - 10 / 150) < 1e-12 and c["forecaster"] == "model" and c["inside_80"] == 1
     check_golden()
 
 

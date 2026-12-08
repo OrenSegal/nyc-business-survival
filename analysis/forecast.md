@@ -21,6 +21,15 @@ At graded dates: 0 ledger rows no longer in the cohort, 0 cohort rows not in the
 
 No due date has reached its grading date, so there is no forecast result yet.
 
+## How many will lapse (addendum 3)
+
+Naive: the type's 2025-26 rate times licenses scored. Model: the sum of frozen logistic probabilities. The 80% interval comes from how far types moved between the last two renewals.
+
+| Type | Due | Licenses | Naive | 80% interval | Model | Actual |
+|---|---|---|---|---|---|---|
+| Debt Collection Agency | 2027-01-31 | 1,330 | 303 | 162 to 349 | 301 | not yet |
+| Home Improvement Contractor | 2027-02-28 | 13,425 | 2,678 | 1,435 to 3,087 | 2,639 | not yet |
+
 ## Exploratory, post hoc: the challenger on the spent addendum 1 split
 
 Fit on 25,731 2023-24 renewals, scored on 25,581 2025-26 renewals that were already seen. This decides nothing; it is here so the challenger is not a black box. Ties are broken by a hash of the license number here, so the logistic figures can differ from addendum 1's by a tenth of a point.
@@ -32,3 +41,5 @@ Fit on 25,731 2023-24 renewals, scored on 25,581 2025-26 renewals that were alre
 | 20% | 25.3% | 28.5% | 29.3% |
 
 AUC: rule 0.547, logistic 0.598, boosted 0.604. Brier: logistic 0.1621, boosted 0.1620. Calibration slope: logistic 0.81, boosted 0.73.
+
+Counts, same split: weighted error 7.2% for the naive type rate, 7.4% for the logistic model.
