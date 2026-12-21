@@ -128,7 +128,7 @@ details{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 
 <section class="band" id="why"><div class="wrap">
  <h2>Plan by how many, not by who</h2>
- <p>Three questions were fixed in writing before any of them was answered. Two ways of picking out who will lapse failed. Counting how many will lapse works, and the simplest count does as well as the model.</p>
+ <p>Two ways of picking out who will lapse, 311 complaints and a ranking model, were each planned in writing before their result was computed, and both failed. Counting how many will lapse came close, and the simplest count did as well as the model. That rests on one backtest, run before the count plan was written; the 2027 dates are the real test.</p>
  <div class="trio">
   <div><h3>Ranking licenses adds little</h3><div id="r-cap"></div><p class="cap" id="r-cap-note"></p></div>
   <div><h3>The simple count is as good as the model</h3><div id="cnt"></div><p class="cap" id="cnt-note"></p></div>
@@ -442,7 +442,7 @@ function countsPanel() {
   const mx = Math.max(b.wape_naive, b.wape_model) * 1.15;
   $('#cnt').innerHTML = [["Type's last lapse rate", b.wape_naive, 'var(--blue)'], ['Logistic model', b.wape_model, 'var(--muted)']].map(([n, v, col]) =>
     `<div class="hbar"><span>${n}</span><div class="bar"><i style="width:${(v / mx * 100).toFixed(1)}%;background:${col}"></i></div><span class="n">${pct(v)}</span></div>`).join('');
-  $('#cnt-note').textContent = `Error in per-type lapse counts, as a share of lapses, when 2023-24 forecasts the 2025-26 renewals. Exploratory: that split had been seen; the 2027 dates are the real test.`;
+  $('#cnt-note').textContent = `Error in per-type lapse counts, as a share of lapses, when 2023-24 forecasts the 2025-26 renewals.${b.wape_naive_rest != null ? ` ${b.largest} is ${pct(b.largest_share, 0)} of those licenses; without it the errors are ${pct(b.wape_naive_rest)} and ${pct(b.wape_model_rest)}.` : ''} Exploratory: that split had been seen; the 2027 dates are the real test.`;
 }
 
 const PRE = {BK: 'Brooklyn', BX: 'Bronx', MN: 'Manhattan', QN: 'Queens', SI: 'Staten Island'};

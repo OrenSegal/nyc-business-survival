@@ -12,9 +12,11 @@ the repo has already shown and what it has not, and the smallest piece that ship
 - **Complaints do not pick who will close** (risk ratio 0.98). Do not build targeting on 311.
 - **Ranking licenses before a renewal adds little.** The best model reached 16.2% of lapses by
   contacting the top 10%, against 13.6% by license type. A boosted model did no better.
-- **Counting works, and the simple count wins.** Backtested on the last two renewals, the type's
-  last lapse rate times licenses due was off by 7.2% of lapses overall, the logistic model by
-  7.4%. The model is calibrated, but it adds nothing at the level a planner needs.
+- **Counting looks good enough to plan with, and the simple count wins.** In one backtest, 2023-24
+  forecasting 2025-26, the type's last lapse rate times licenses due was off by 7.2% of lapses, the
+  logistic model by 7.4%. Home Improvement Contractor is 54% of those licenses and was off by about
+  1%; without it the errors are 13.6% and 13.8%. The bar set for 2027 is 15%. The model is
+  calibrated, but it adds nothing at the level a planner needs.
 
 So the value is in when and how many, not in who.
 
@@ -22,7 +24,7 @@ So the value is in when and how many, not in who.
 
 | Use | Who | Decision it serves | Shown | Not shown | Smallest piece |
 |---|---|---|---|---|---|
-| **Renewal season planner** | a licensing office, a city budget analyst | staffing and fee income per renewal date | renewal calendar for 15 types; count backtest, 7.2% weighted error | 2027 counts, graded from May 2027 (addendum 3) | the planner on the site and `exports/planner/renewal_calendar_2027.csv`, refreshed weekly |
+| **Renewal season planner** | a licensing office, a city budget analyst | staffing and fee income per renewal date | renewal calendar for 15 types; one count backtest, 7.2% weighted error, 13.6% without the largest type | 2027 counts, graded from May 2027 (addendum 3) | the planner on the site and `exports/planner/renewal_calendar_2027.csv`, refreshed weekly |
 | **Corrected survival data** | researchers, reporters, anyone quoting the open data | which survival figure to cite | the deletion trap and its fix; weekly status history the source does not keep | that anyone uses it | the marts and `history/` as files with a contract |
 | **Pre-opening brief** (Scouted) | someone opening a venue | is this place and kind of business a hard start | survival by type and borough, and by 2020 neighborhood, with intervals and a 150-license floor | that a brief changes a decision; Scouted has no clients | the per-neighborhood feed in `exports/scouted/` |
 | **Ask the data** (not built) | the same users, in plain questions | any of the above | nothing | everything; it would need a model key CI cannot check | tools over the marts that refuse cells under 150 |

@@ -320,8 +320,12 @@ def export_site(con, naive: pd.DataFrame, source, facts: dict):
     running = ~f.is_event
 
     def counts(col, name):
-        g = f[f[col] == name] if col else f
+        g = f[f[col] == name]
         return int(len(g)), int(running[g.index].sum())
+
+    # f holds premises only; the "all" rows cover Individual licenses too
+    by_type = {t: (n, run) for t, n, run in con.sql(
+        "select license_type, count(*), count(*) filter (where not is_event) from main_marts.fct_license_spells group by 1").fetchall()}
 
     col_of = {"borough": "borough", "industry": "industry", "nta2020": "nta2020",
               "scouted_neighborhood": "scouted_slug", "industry_borough": None}
@@ -335,7 +339,7 @@ def export_site(con, naive: pd.DataFrame, source, facts: dict):
                 sub = f[(f.industry == ind) & (f.borough == bor)]
                 n, run = int(len(sub)), int(running[sub.index].sum())
             elif gt == "all":
-                n, run = counts(None, None)
+                n, run = by_type[gn]
             else:
                 n, run = counts(col_of[gt], gn)
             assert n >= MIN_CELL, f"{gt} {gn} has {n} licenses, under the publishing floor"
@@ -385,6 +389,7 @@ def export_site(con, naive: pd.DataFrame, source, facts: dict):
                    **{f"borough:{b}": monthly("borough", b) for b in summ[summ.group_type == "borough"].group_name.unique()},
                    **{f"industry:{i['name']}": monthly("industry", i["name"]) for i in industries}},
     }
+    assert sum(r["licenses"] for r in data["all"]) == facts["spells"], "the license types must add up to every license"
     names = dict(con.sql("select nta2020, nta_name from main_staging.stg_dcp__nta2020").fetchall())
     for r in data["nta"]:
         r["label"] = names.get(r["name"], r["name"])

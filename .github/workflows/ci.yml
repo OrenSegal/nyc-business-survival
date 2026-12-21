@@ -26,8 +26,9 @@ jobs:
       - run: uv run python analysis/forecast.py --check
       - run: |
           python3 -c "import hashlib, json; m = json.load(open('forecast/manifest.json')); bad = [n for n, h in m['sha256'].items() if hashlib.sha256(open('forecast/' + n, 'rb').read()).hexdigest() != h]; assert not bad, bad"
-      # The committed site data must exist and carry every block the page reads.
+      # The committed site data must exist and carry every block the page reads, and its license types
+      # must add up to every license.
       - run: |
-          python3 -c "import json; d = json.load(open('site/data/site.json')); json.load(open('site/data/nta2020.geojson')); missing = {'facts', 'all', 'boroughs', 'industries', 'segments', 'nta', 'qa', 'curves', 'renewal', 'forecast'} - d.keys(); assert not missing, missing"
+          python3 -c "import json; d = json.load(open('site/data/site.json')); json.load(open('site/data/nta2020.geojson')); missing = {'facts', 'all', 'boroughs', 'industries', 'segments', 'nta', 'qa', 'curves', 'renewal', 'forecast'} - d.keys(); assert not missing, missing; assert sum(r['licenses'] for r in d['all']) == d['facts']['spells'], d['all']"
       # The Databricks target must at least compile.
       - run: uv run dbt parse --target databricks

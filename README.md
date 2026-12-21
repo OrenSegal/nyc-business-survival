@@ -1,5 +1,7 @@
 # How long do licensed NYC businesses last, and do 311 complaints predict closure?
 
+**Live site: [orensegal.github.io/nyc-business-survival](https://orensegal.github.io/nyc-business-survival/)**
+
 A dbt project and a short analysis on two NYC open datasets: the city's business licenses
 (DCWP) and 311 complaints. It asks which kinds of licensed businesses, and which boroughs,
 lose the most licenses in the first three years, and whether complaints at a business's
@@ -33,11 +35,12 @@ What the tests say is worth building, and for whom, is in [`docs/product.md`](do
 value is in how many licenses lapse at each renewal date, not in who. The website leads with that
 2027 renewal planner ([`exports/planner/`](exports/planner/) has the same calendar as CSV).
 
-The results are also a website ([`site/`](site/), static HTML and d3, deployed to GitHub
-Pages by the weekly refresh once the repository is public) and a per-neighborhood feed for Scouted, my pre-opening venue
-briefing service, keyed to the same 2020 neighborhoods ([`exports/scouted/`](exports/scouted/),
-contract in [`docs/scouted-integration.md`](docs/scouted-integration.md)). To view the site
-locally: `python3 -m http.server -d site`.
+The [website](https://orensegal.github.io/nyc-business-survival/) is static HTML and d3 in
+[`site/`](site/), deployed to GitHub Pages on every change and after each weekly refresh. To view
+it locally: `python3 -m http.server -d site`. There is also a per-neighborhood feed for Scouted, my
+pre-opening venue briefing service, keyed to the same 2020 neighborhoods
+([`exports/scouted/`](exports/scouted/), contract in
+[`docs/scouted-integration.md`](docs/scouted-integration.md)).
 
 ![Premises licenses still running, by borough](charts/survival_by_borough.png)
 
@@ -303,8 +306,6 @@ commits its premises rows only, since an Individual license number leads back to
   missing, not from a city retention policy I could find.
 - **Databricks not run.** The Databricks target parses in CI. It has not been run against a
   workspace; see [`docs/databricks.md`](docs/databricks.md).
-- **Neither workflow has run on GitHub.** CI and the weekly refresh were run step by step on
-  this machine only.
 
 ## Attacks I tested, and what is left
 
@@ -420,11 +421,10 @@ Databricks Free Edition: ingest locally, upload the parquet to a Unity Catalog v
 `uv run dbt build --target databricks`. The step-by-step checklist is in
 [`docs/databricks.md`](docs/databricks.md).
 
-The repository is private for now, and the deploy job is skipped until the repository variable
-`PAGES_ENABLED` is `true`. To publish: make the repository public (recreated, see
-`docs/governance.md`), set Settings > Pages > Source to GitHub Actions, then set the variable; `pages.yml` deploys `site/` on every change and after each weekly refresh.
+The site deploys only while the repository variable `PAGES_ENABLED` is `true`. In a fork, set
+Settings > Pages > Source to GitHub Actions first, then the variable.
 
-Status: DuckDB verified end to end. Databricks parses, not run. Neither workflow has run on
-GitHub yet.
+Status: DuckDB verified end to end. CI, the weekly refresh and the deploy run on GitHub. Databricks
+parses, not run.
 
 MIT licence.

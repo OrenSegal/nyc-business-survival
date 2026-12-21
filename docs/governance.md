@@ -67,5 +67,5 @@ exports publish only counts and aggregate figures. Individual licenses are never
 The same fixture rule as for Individual history applies to the CI sample: since 2026-12-08,
 `ingest/make_fixture.py` replaces Individual license numbers and business ids with a hash, and
 the committed sample was rewritten in history while the repository was private. A force-push
-leaves the old commits reachable on GitHub by hash, so the repository is to be recreated from
-the rewritten history before it is made public.
+leaves the old commits reachable on GitHub by hash, so the repository was recreated on 2026-12-08
+from the rewritten history before it was made public.
