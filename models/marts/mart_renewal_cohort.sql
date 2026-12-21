@@ -42,7 +42,8 @@ other_running as (
       on o.business_unique_id = c.business_unique_id
      and o.license_nbr <> c.license_nbr
      and o.issue_date <= c.features_as_of
-     and o.end_date > c.features_as_of
+     -- A running license's end_date is only the censor date, which can fall before features_as_of.
+     and (not o.is_event or o.end_date_imputed or o.end_date > c.features_as_of)
 )
 
 select

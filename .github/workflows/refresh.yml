@@ -1,6 +1,6 @@
 name: weekly refresh
 # Pulls the three datasets, rebuilds, extends the status snapshot, re-exports the site and the
-# Scouted feed, commits what changed, then redeploys the site. Socrata needs no key; SOCRATA_APP_TOKEN only raises limits.
+# Scouted feed, commits what changed if the city's license file moved, then redeploys the site. Socrata needs no key; SOCRATA_APP_TOKEN only raises limits.
 on:
   schedule:
     - cron: "17 9 * * 1"   # Mondays 09:17 UTC
@@ -26,6 +26,10 @@ jobs:
       - run: uv run python ingest/socrata.py --only complaints_311
       # Stop before building if the license pull came back short.
       - run: uv run python ingest/history.py guard
+      # The city does not update the file every week. The same file again still gets built and tested,
+      # but not committed: it would publish old figures under a new date.
+      - id: source
+        run: uv run python ingest/history.py moved >> "$GITHUB_OUTPUT"
       # The runner starts empty: put last week's status history back before the snapshot runs.
       - run: uv run python ingest/history.py restore
       - run: uv run dbt build
@@ -41,6 +45,7 @@ jobs:
           uv run python analysis/forecast.py verify
           uv run python analysis/forecast.py grade
       - name: commit what changed
+        if: steps.source.outputs.moved == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"

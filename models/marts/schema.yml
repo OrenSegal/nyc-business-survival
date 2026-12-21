@@ -3,8 +3,8 @@ version: 2
 models:
   - name: fct_license_spells
     description: >
-      Fact table, grain one license. Issuance to end (or to the pull date) on a
-      days-since-issuance clock, with delayed entry for licenses issued before the truncation date.
+      Fact table, grain one license. Issuance to end (or to the day the city last updated the file)
+      on a days-since-issuance clock, with delayed entry for licenses issued before the truncation date.
     columns:
       - name: license_nbr
         description: DCWP license number (public). Degenerate dimension.

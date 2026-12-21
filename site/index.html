@@ -6,7 +6,7 @@
 <title>NYC license renewals: 2027 planner and business survival</title>
 <meta name="description" content="How many NYC business licenses will lapse at each 2027 renewal, forecast before the date and graded after it. Plus corrected survival by borough, license type and neighborhood, from NYC Open Data.">
 <meta property="og:title" content="How long do licensed NYC businesses last?">
-<meta property="og:description" content="About 64 in 100 NYC premises licenses are still active three years after issue. Survival by borough, license type and neighborhood, from NYC Open Data.">
+<meta property="og:description" content="About 63 in 100 NYC premises licenses are still active three years after issue. Survival by borough, license type and neighborhood, from NYC Open Data.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://orensegal.github.io/nyc-business-survival/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -128,7 +128,7 @@ details{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 
 <section class="band" id="why"><div class="wrap">
  <h2>Plan by how many, not by who</h2>
- <p>Three questions were fixed in writing before any of them was answered. Two ways of picking out who will lapse failed. Counting how many will lapse works, and the simplest count does as well as the model.</p>
+ <p>Two ways of picking out who will lapse, 311 complaints and a ranking model, were each planned in writing before their result was computed, and both failed. Counting how many will lapse came close, and the simplest count did as well as the model. That rests on one backtest, run before the count plan was written; the 2027 dates are the real test.</p>
  <div class="trio">
   <div><h3>Ranking licenses adds little</h3><div id="r-cap"></div><p class="cap" id="r-cap-note"></p></div>
   <div><h3>The simple count is as good as the model</h3><div id="cnt"></div><p class="cap" id="cnt-note"></p></div>
@@ -190,7 +190,7 @@ details{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
  <details><summary>Limits</summary>
  <ul id="limits-l">
   <li>A license is not a business. Licenses also end when a business moves, changes category or no longer needs one.</li>
-  <li>Some ended licenses have no real end date, so the pull date stands in for it. Survival for them is slightly too high.</li>
+  <li>Some ended licenses have no real end date, so the day the city last updated the file stands in for it. Survival for them is slightly too high.</li>
   <li>Older history is deleted, so each age's closure rate comes from 2023 onward. The curves describe recent conditions.</li>
   <li>311 complaints are matched by parcel. In a large building a complaint may be about another tenant.</li>
   <li>Almost all recorded license ends fall on their type's renewal date, and some types renew yearly while others renew every two years. A 36-month figure therefore compares types with different numbers of renewals; the renewal test uses one renewal per license instead.</li>
@@ -341,7 +341,7 @@ function text() {
   const rows = f ? f.schedule : [], due = rows.reduce((a, r) => a + r.cohort, 0), fc = (f?.counts || []).reduce((a, r) => a + r.n, 0);
   $('#lede').textContent = f ? `Each NYC license type renews on one fixed date. ${num(due)} premises licenses fall due on ${rows.length} dates in 2027. For each date, the expected number of lapses is the type's lapse rate at its 2025 renewal times the licenses due, fixed in writing 90 days before the date and graded 90 days after it. ${num(fc)} licenses are forecast so far; the rest are published as their dates approach.` : '';
   $('#plan-cap').textContent = 'Dashed: not yet forecast. Select a row for the count, its 80% interval and the date it is graded.';
-  $('#plan-foot').innerHTML = `<a href="data/renewal_calendar_2027.csv" download>Download the calendar (CSV)</a>. Updated weekly from NYC Open Data; the forecast was frozen on ${MDY(f.frozen_on)} and cannot be changed without failing the build. Dates with fewer than 150 licenses are left out.`;
+  $('#plan-foot').innerHTML = `<a href="data/renewal_calendar_2027.csv" download>Download the calendar (CSV)</a>. The city last updated its license file on ${MDY(D.facts.source_updated_on)}; it is checked weekly. The forecast was frozen on ${MDY(f.frozen_on)} and cannot be changed without failing the build. Dates with fewer than 150 licenses are left out.`;
   $('#surv-h').textContent = `About ${Math.round(all.s36 * 100)} in 100 premises licenses are still active three years after issue, not ${Math.round(fa.naive_36 * 100)}`;
   $('#surv-p').textContent = `The city's license file drops businesses that closed before 2023. Counted naively, ${pct(fa.naive_36, 0)} of licenses last three years. Counting only the time each license could actually be seen, the answer is ${pct(all.s36)} (95% interval ${pct(all.lo36)} to ${pct(all.hi36)}). Every figure on this page uses the corrected method.`;
   $('#trap-cap').textContent = `Both curves use the same ${num(all.licenses)} premises licenses. Grey treats every license as watched since issue; blue counts only the time each license was visible. Shaded: 95% interval.`;
@@ -442,7 +442,7 @@ function countsPanel() {
   const mx = Math.max(b.wape_naive, b.wape_model) * 1.15;
   $('#cnt').innerHTML = [["Type's last lapse rate", b.wape_naive, 'var(--blue)'], ['Logistic model', b.wape_model, 'var(--muted)']].map(([n, v, col]) =>
     `<div class="hbar"><span>${n}</span><div class="bar"><i style="width:${(v / mx * 100).toFixed(1)}%;background:${col}"></i></div><span class="n">${pct(v)}</span></div>`).join('');
-  $('#cnt-note').textContent = `Error in per-type lapse counts, as a share of lapses, when 2023-24 forecasts the 2025-26 renewals. Exploratory: that split had been seen; the 2027 dates are the real test.`;
+  $('#cnt-note').textContent = `Error in per-type lapse counts, as a share of lapses, when 2023-24 forecasts the 2025-26 renewals.${b.wape_naive_rest != null ? ` ${b.largest} is ${pct(b.largest_share, 0)} of those licenses; without it the errors are ${pct(b.wape_naive_rest)} and ${pct(b.wape_model_rest)}.` : ''} Exploratory: that split had been seen; the 2027 dates are the real test.`;
 }
 
 const PRE = {BK: 'Brooklyn', BX: 'Bronx', MN: 'Manhattan', QN: 'Queens', SI: 'Staten Island'};

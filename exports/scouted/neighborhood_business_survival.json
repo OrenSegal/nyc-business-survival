@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-21",
+ "as_of": "2026-11-27",
  "city_id": "nyc",
  "source": "NYC DCWP Issued Licenses (w7w3-xahh), 2020 NTAs (9nt8-h7nd); github.com/OrenSegal/nyc-business-survival",
  "method": "Kaplan-Meier with delayed entry from 2022-12-30; premises licenses; 95% log-log Greenwood intervals",
@@ -9,1311 +9,1311 @@
    "scouted_slug": "allerton",
    "premises_licenses": 195,
    "running_now": 130,
-   "survival_12m": 0.9011,
-   "survival_36m": 0.6545,
-   "ci_low_36m": 0.5171,
-   "ci_high_36m": 0.7615,
-   "survival_60m": 0.4812
+   "survival_12m": 0.899,
+   "survival_36m": 0.65,
+   "ci_low_36m": 0.5116,
+   "ci_high_36m": 0.7581,
+   "survival_60m": 0.4765
   },
   {
    "scouted_slug": "annadale-huguenot-princes-bay-woodrow",
    "premises_licenses": 187,
    "running_now": 153,
    "survival_12m": 0.9737,
-   "survival_36m": 0.7685,
-   "ci_low_36m": 0.5689,
-   "ci_high_36m": 0.8844,
-   "survival_60m": 0.5032
+   "survival_36m": 0.7619,
+   "ci_low_36m": 0.5552,
+   "ci_high_36m": 0.8819,
+   "survival_60m": 0.4989
   },
   {
    "scouted_slug": "astoria-central",
    "premises_licenses": 264,
    "running_now": 185,
-   "survival_12m": 0.899,
-   "survival_36m": 0.7114,
-   "ci_low_36m": 0.5816,
-   "ci_high_36m": 0.8074,
-   "survival_60m": 0.5036
+   "survival_12m": 0.8961,
+   "survival_36m": 0.7058,
+   "ci_low_36m": 0.5746,
+   "ci_high_36m": 0.8033,
+   "survival_60m": 0.4984
   },
   {
    "scouted_slug": "astoria-east-woodside-north",
    "premises_licenses": 365,
    "running_now": 247,
-   "survival_12m": 0.9673,
-   "survival_36m": 0.7047,
-   "ci_low_36m": 0.5801,
-   "ci_high_36m": 0.7986,
-   "survival_60m": 0.443
+   "survival_12m": 0.9666,
+   "survival_36m": 0.6973,
+   "ci_low_36m": 0.5708,
+   "ci_high_36m": 0.7931,
+   "survival_60m": 0.4356
   },
   {
    "scouted_slug": "astoria-north-ditmars-steinway",
    "premises_licenses": 323,
    "running_now": 210,
-   "survival_12m": 0.8806,
-   "survival_36m": 0.5668,
-   "ci_low_36m": 0.4546,
-   "ci_high_36m": 0.6645,
-   "survival_60m": 0.4238
+   "survival_12m": 0.8786,
+   "survival_36m": 0.5623,
+   "ci_low_36m": 0.4496,
+   "ci_high_36m": 0.6606,
+   "survival_60m": 0.4182
   },
   {
    "scouted_slug": "auburndale",
    "premises_licenses": 181,
    "running_now": 138,
-   "survival_12m": 0.9382,
-   "survival_36m": 0.7984,
-   "ci_low_36m": 0.6034,
-   "ci_high_36m": 0.9045,
-   "survival_60m": 0.6599
+   "survival_12m": 0.9374,
+   "survival_36m": 0.7918,
+   "ci_low_36m": 0.5916,
+   "ci_high_36m": 0.9013,
+   "survival_60m": 0.6544
   },
   {
    "scouted_slug": "baisley-park",
    "premises_licenses": 175,
    "running_now": 129,
-   "survival_12m": 0.9619,
-   "survival_36m": 0.711,
-   "ci_low_36m": 0.5669,
-   "ci_high_36m": 0.8146,
-   "survival_60m": 0.5688
+   "survival_12m": 0.9612,
+   "survival_36m": 0.7076,
+   "ci_low_36m": 0.5626,
+   "ci_high_36m": 0.8123,
+   "survival_60m": 0.5634
   },
   {
    "scouted_slug": "bath-beach",
    "premises_licenses": 224,
    "running_now": 144,
-   "survival_12m": 0.9441,
-   "survival_36m": 0.5384,
-   "ci_low_36m": 0.4188,
-   "ci_high_36m": 0.6437,
-   "survival_60m": 0.358
+   "survival_12m": 0.9292,
+   "survival_36m": 0.5339,
+   "ci_low_36m": 0.414,
+   "ci_high_36m": 0.6398,
+   "survival_60m": 0.3509
   },
   {
    "scouted_slug": "bay-ridge",
    "premises_licenses": 440,
    "running_now": 305,
-   "survival_12m": 0.9639,
-   "survival_36m": 0.7202,
-   "ci_low_36m": 0.6282,
-   "ci_high_36m": 0.7932,
-   "survival_60m": 0.5606
+   "survival_12m": 0.9632,
+   "survival_36m": 0.7159,
+   "ci_low_36m": 0.6229,
+   "ci_high_36m": 0.7898,
+   "survival_60m": 0.5552
   },
   {
    "scouted_slug": "bayside",
    "premises_licenses": 181,
    "running_now": 120,
-   "survival_12m": 0.8994,
-   "survival_36m": 0.599,
-   "ci_low_36m": 0.4379,
-   "ci_high_36m": 0.7276,
-   "survival_60m": 0.3709
+   "survival_12m": 0.8975,
+   "survival_36m": 0.5949,
+   "ci_low_36m": 0.433,
+   "ci_high_36m": 0.7245,
+   "survival_60m": 0.366
   },
   {
    "scouted_slug": "bedford-stuyvesant-east",
    "premises_licenses": 285,
    "running_now": 163,
-   "survival_12m": 0.9388,
-   "survival_36m": 0.6803,
-   "ci_low_36m": 0.5492,
-   "ci_high_36m": 0.7806,
-   "survival_60m": 0.4288
+   "survival_12m": 0.937,
+   "survival_36m": 0.6719,
+   "ci_low_36m": 0.5389,
+   "ci_high_36m": 0.7744,
+   "survival_60m": 0.4218
   },
   {
    "scouted_slug": "bedford-stuyvesant-west",
    "premises_licenses": 306,
    "running_now": 182,
-   "survival_12m": 0.8973,
-   "survival_36m": 0.5974,
-   "ci_low_36m": 0.4794,
-   "ci_high_36m": 0.6969,
-   "survival_60m": 0.287
+   "survival_12m": 0.8947,
+   "survival_36m": 0.5903,
+   "ci_low_36m": 0.4714,
+   "ci_high_36m": 0.6911,
+   "survival_60m": 0.2791
   },
   {
    "scouted_slug": "bellerose",
    "premises_licenses": 159,
    "running_now": 114,
-   "survival_12m": 0.9167,
-   "survival_36m": 0.7352,
-   "ci_low_36m": 0.5788,
-   "ci_high_36m": 0.8411,
-   "survival_60m": 0.5569
+   "survival_12m": 0.9136,
+   "survival_36m": 0.7302,
+   "ci_low_36m": 0.5722,
+   "ci_high_36m": 0.8377,
+   "survival_60m": 0.5485
   },
   {
    "scouted_slug": "belmont",
    "premises_licenses": 218,
    "running_now": 148,
-   "survival_12m": 0.931,
-   "survival_36m": 0.7086,
-   "ci_low_36m": 0.5836,
-   "ci_high_36m": 0.8022,
-   "survival_60m": 0.6396
+   "survival_12m": 0.9295,
+   "survival_36m": 0.7032,
+   "ci_low_36m": 0.5768,
+   "ci_high_36m": 0.7983,
+   "survival_60m": 0.6317
   },
   {
    "scouted_slug": "bensonhurst",
    "premises_licenses": 662,
    "running_now": 445,
-   "survival_12m": 0.93,
-   "survival_36m": 0.611,
-   "ci_low_36m": 0.5376,
-   "ci_high_36m": 0.6764,
-   "survival_60m": 0.3806
+   "survival_12m": 0.9289,
+   "survival_36m": 0.605,
+   "ci_low_36m": 0.5309,
+   "ci_high_36m": 0.671,
+   "survival_60m": 0.3736
   },
   {
    "scouted_slug": "borough-park",
    "premises_licenses": 347,
    "running_now": 244,
-   "survival_12m": 0.9499,
-   "survival_36m": 0.6735,
-   "ci_low_36m": 0.5605,
-   "ci_high_36m": 0.7634,
-   "survival_60m": 0.4596
+   "survival_12m": 0.9495,
+   "survival_36m": 0.6659,
+   "ci_low_36m": 0.5513,
+   "ci_high_36m": 0.7575,
+   "survival_60m": 0.4512
   },
   {
    "scouted_slug": "brighton-beach",
    "premises_licenses": 339,
    "running_now": 230,
-   "survival_12m": 0.8278,
-   "survival_36m": 0.5485,
-   "ci_low_36m": 0.4504,
-   "ci_high_36m": 0.6362,
-   "survival_60m": 0.3756
+   "survival_12m": 0.8244,
+   "survival_36m": 0.5399,
+   "ci_low_36m": 0.4411,
+   "ci_high_36m": 0.6287,
+   "survival_60m": 0.367
   },
   {
    "scouted_slug": "brownsville",
    "premises_licenses": 210,
    "running_now": 124,
    "survival_12m": 0.9811,
-   "survival_36m": 0.5794,
-   "ci_low_36m": 0.4332,
-   "ci_high_36m": 0.7005,
-   "survival_60m": 0.3281
+   "survival_36m": 0.5688,
+   "ci_low_36m": 0.421,
+   "ci_high_36m": 0.6921,
+   "survival_60m": 0.3191
   },
   {
    "scouted_slug": "bushwick",
    "premises_licenses": 641,
    "running_now": 381,
-   "survival_12m": 0.919,
-   "survival_36m": 0.6122,
-   "ci_low_36m": 0.5393,
-   "ci_high_36m": 0.677,
-   "survival_60m": 0.4515
+   "survival_12m": 0.918,
+   "survival_36m": 0.6057,
+   "ci_low_36m": 0.5322,
+   "ci_high_36m": 0.6713,
+   "survival_60m": 0.4433
   },
   {
    "scouted_slug": "canarsie",
    "premises_licenses": 290,
    "running_now": 191,
-   "survival_12m": 0.9209,
-   "survival_36m": 0.6196,
-   "ci_low_36m": 0.5053,
-   "ci_high_36m": 0.7148,
-   "survival_60m": 0.4439
+   "survival_12m": 0.9198,
+   "survival_36m": 0.6147,
+   "ci_low_36m": 0.4996,
+   "ci_high_36m": 0.7108,
+   "survival_60m": 0.4376
   },
   {
    "scouted_slug": "carroll-gardens-cobble-hill-gowanus-red-hook",
    "premises_licenses": 368,
    "running_now": 274,
-   "survival_12m": 0.9777,
-   "survival_36m": 0.7932,
-   "ci_low_36m": 0.6729,
-   "ci_high_36m": 0.8734,
-   "survival_60m": 0.6545
+   "survival_12m": 0.9501,
+   "survival_36m": 0.789,
+   "ci_low_36m": 0.6667,
+   "ci_high_36m": 0.8706,
+   "survival_60m": 0.6504
   },
   {
    "scouted_slug": "chelsea",
    "premises_licenses": 530,
    "running_now": 366,
-   "survival_12m": 0.9503,
-   "survival_36m": 0.8072,
-   "ci_low_36m": 0.7273,
-   "ci_high_36m": 0.8659,
-   "survival_60m": 0.5989
+   "survival_12m": 0.9499,
+   "survival_36m": 0.8028,
+   "ci_low_36m": 0.7216,
+   "ci_high_36m": 0.8626,
+   "survival_60m": 0.5911
   },
   {
    "scouted_slug": "chinatown-two-bridges",
    "premises_licenses": 246,
    "running_now": 153,
-   "survival_12m": 0.917,
-   "survival_36m": 0.5462,
-   "ci_low_36m": 0.4077,
-   "ci_high_36m": 0.6652,
-   "survival_60m": 0.41
+   "survival_12m": 0.9148,
+   "survival_36m": 0.5336,
+   "ci_low_36m": 0.3941,
+   "ci_high_36m": 0.6546,
+   "survival_60m": 0.3994
   },
   {
    "scouted_slug": "college-point",
    "premises_licenses": 202,
    "running_now": 138,
-   "survival_12m": 0.8857,
-   "survival_36m": 0.6198,
-   "ci_low_36m": 0.478,
-   "ci_high_36m": 0.7334,
-   "survival_60m": 0.4453
+   "survival_12m": 0.8843,
+   "survival_36m": 0.6133,
+   "ci_low_36m": 0.4703,
+   "ci_high_36m": 0.7284,
+   "survival_60m": 0.4393
   },
   {
    "scouted_slug": "concourse-concourse-village",
    "premises_licenses": 294,
    "running_now": 181,
-   "survival_12m": 0.9106,
-   "survival_36m": 0.5317,
-   "ci_low_36m": 0.4161,
-   "ci_high_36m": 0.6345,
-   "survival_60m": 0.3674
+   "survival_12m": 0.908,
+   "survival_36m": 0.5257,
+   "ci_low_36m": 0.4097,
+   "ci_high_36m": 0.6292,
+   "survival_60m": 0.3614
   },
   {
    "scouted_slug": "coney-island-sea-gate",
    "premises_licenses": 271,
    "running_now": 183,
-   "survival_12m": 0.9305,
-   "survival_36m": 0.6621,
-   "ci_low_36m": 0.5457,
-   "ci_high_36m": 0.7552,
-   "survival_60m": 0.4314
+   "survival_12m": 0.9295,
+   "survival_36m": 0.6575,
+   "ci_low_36m": 0.5402,
+   "ci_high_36m": 0.7516,
+   "survival_60m": 0.4249
   },
   {
    "scouted_slug": "corona",
    "premises_licenses": 339,
    "running_now": 226,
-   "survival_12m": 0.9404,
-   "survival_36m": 0.6926,
-   "ci_low_36m": 0.6,
-   "ci_high_36m": 0.7679,
-   "survival_60m": 0.4838
+   "survival_12m": 0.9395,
+   "survival_36m": 0.689,
+   "ci_low_36m": 0.5956,
+   "ci_high_36m": 0.765,
+   "survival_60m": 0.4765
   },
   {
    "scouted_slug": "crown-heights-north",
    "premises_licenses": 323,
    "running_now": 178,
-   "survival_12m": 0.8349,
-   "survival_36m": 0.4586,
-   "ci_low_36m": 0.3486,
-   "ci_high_36m": 0.5619,
-   "survival_60m": 0.3108
+   "survival_12m": 0.8314,
+   "survival_36m": 0.4499,
+   "ci_low_36m": 0.3395,
+   "ci_high_36m": 0.554,
+   "survival_60m": 0.2968
   },
   {
    "scouted_slug": "cypress-hills",
    "premises_licenses": 263,
    "running_now": 160,
-   "survival_12m": 0.9216,
-   "survival_36m": 0.6463,
-   "ci_low_36m": 0.5359,
-   "ci_high_36m": 0.7368,
-   "survival_60m": 0.4413
+   "survival_12m": 0.9204,
+   "survival_36m": 0.6417,
+   "ci_low_36m": 0.5306,
+   "ci_high_36m": 0.7331,
+   "survival_60m": 0.4248
   },
   {
    "scouted_slug": "dumbo",
    "premises_licenses": 276,
    "running_now": 193,
-   "survival_12m": 0.9312,
-   "survival_36m": 0.6234,
-   "ci_low_36m": 0.479,
-   "ci_high_36m": 0.7383,
-   "survival_60m": 0.5082
+   "survival_12m": 0.9303,
+   "survival_36m": 0.6156,
+   "ci_low_36m": 0.4701,
+   "ci_high_36m": 0.7321,
+   "survival_60m": 0.5009
   },
   {
    "scouted_slug": "dyker-heights",
    "premises_licenses": 244,
    "running_now": 162,
-   "survival_12m": 0.9209,
-   "survival_36m": 0.6352,
-   "ci_low_36m": 0.4993,
-   "ci_high_36m": 0.7434,
-   "survival_60m": 0.3853
+   "survival_12m": 0.9194,
+   "survival_36m": 0.6312,
+   "ci_low_36m": 0.4946,
+   "ci_high_36m": 0.7404,
+   "survival_60m": 0.3769
   },
   {
    "scouted_slug": "east-elmhurst",
    "premises_licenses": 168,
    "running_now": 119,
-   "survival_12m": 0.9338,
-   "survival_36m": 0.7437,
-   "ci_low_36m": 0.5926,
-   "ci_high_36m": 0.8458,
-   "survival_60m": 0.5886
+   "survival_12m": 0.9318,
+   "survival_36m": 0.7359,
+   "ci_low_36m": 0.5814,
+   "ci_high_36m": 0.8408,
+   "survival_60m": 0.5815
   },
   {
    "scouted_slug": "east-flatbush-erasmus",
    "premises_licenses": 195,
    "running_now": 125,
-   "survival_12m": 0.9535,
-   "survival_36m": 0.6464,
-   "ci_low_36m": 0.4891,
-   "ci_high_36m": 0.7663,
-   "survival_60m": 0.4801
+   "survival_12m": 0.9524,
+   "survival_36m": 0.6426,
+   "ci_low_36m": 0.4846,
+   "ci_high_36m": 0.7634,
+   "survival_60m": 0.4756
   },
   {
    "scouted_slug": "east-flatbush-rugby",
    "premises_licenses": 211,
    "running_now": 134,
-   "survival_12m": 0.8664,
-   "survival_36m": 0.5679,
-   "ci_low_36m": 0.4321,
-   "ci_high_36m": 0.6828,
-   "survival_60m": 0.3519
+   "survival_12m": 0.8641,
+   "survival_36m": 0.5616,
+   "ci_low_36m": 0.4251,
+   "ci_high_36m": 0.6776,
+   "survival_60m": 0.3463
   },
   {
    "scouted_slug": "east-harlem-north",
    "premises_licenses": 323,
    "running_now": 188,
-   "survival_12m": 0.8593,
-   "survival_36m": 0.5737,
-   "ci_low_36m": 0.4655,
-   "ci_high_36m": 0.6678,
-   "survival_60m": 0.3295
+   "survival_12m": 0.8564,
+   "survival_36m": 0.5669,
+   "ci_low_36m": 0.4579,
+   "ci_high_36m": 0.662,
+   "survival_60m": 0.324
   },
   {
    "scouted_slug": "east-harlem-south",
    "premises_licenses": 173,
    "running_now": 113,
-   "survival_12m": 0.8434,
-   "survival_36m": 0.558,
-   "ci_low_36m": 0.3995,
-   "ci_high_36m": 0.6901,
-   "survival_60m": 0.412
+   "survival_12m": 0.8417,
+   "survival_36m": 0.5515,
+   "ci_low_36m": 0.3922,
+   "ci_high_36m": 0.6849,
+   "survival_60m": 0.405
   },
   {
    "scouted_slug": "east-new-york-city-line",
    "premises_licenses": 220,
    "running_now": 160,
-   "survival_12m": 0.9126,
-   "survival_36m": 0.7659,
-   "ci_low_36m": 0.6308,
-   "ci_high_36m": 0.857,
-   "survival_60m": 0.5478
+   "survival_12m": 0.9086,
+   "survival_36m": 0.7597,
+   "ci_low_36m": 0.6222,
+   "ci_high_36m": 0.8528,
+   "survival_60m": 0.5416
   },
   {
    "scouted_slug": "east-new-york-new-lots",
    "premises_licenses": 193,
    "running_now": 114,
-   "survival_12m": 0.8976,
-   "survival_36m": 0.7384,
-   "ci_low_36m": 0.5869,
-   "ci_high_36m": 0.8414,
-   "survival_60m": 0.3649
+   "survival_12m": 0.8936,
+   "survival_36m": 0.7319,
+   "ci_low_36m": 0.5783,
+   "ci_high_36m": 0.837,
+   "survival_60m": 0.3589
   },
   {
    "scouted_slug": "east-new-york-north",
    "premises_licenses": 206,
    "running_now": 137,
    "survival_12m": 0.9626,
-   "survival_36m": 0.6761,
-   "ci_low_36m": 0.5252,
-   "ci_high_36m": 0.7883,
-   "survival_60m": 0.3598
+   "survival_36m": 0.6727,
+   "ci_low_36m": 0.521,
+   "ci_high_36m": 0.7858,
+   "survival_60m": 0.3536
   },
   {
    "scouted_slug": "east-village",
    "premises_licenses": 331,
    "running_now": 199,
-   "survival_12m": 0.9376,
-   "survival_36m": 0.636,
-   "ci_low_36m": 0.5197,
-   "ci_high_36m": 0.7313,
-   "survival_60m": 0.3727
+   "survival_12m": 0.9367,
+   "survival_36m": 0.6312,
+   "ci_low_36m": 0.514,
+   "ci_high_36m": 0.7275,
+   "survival_60m": 0.3651
   },
   {
    "scouted_slug": "east-williamsburg",
    "premises_licenses": 382,
    "running_now": 225,
-   "survival_12m": 0.9059,
-   "survival_36m": 0.5712,
-   "ci_low_36m": 0.4594,
-   "ci_high_36m": 0.6681,
-   "survival_60m": 0.3264
+   "survival_12m": 0.9037,
+   "survival_36m": 0.5644,
+   "ci_low_36m": 0.4518,
+   "ci_high_36m": 0.6624,
+   "survival_60m": 0.32
   },
   {
    "scouted_slug": "eastchester-edenwald-baychester",
    "premises_licenses": 267,
    "running_now": 161,
-   "survival_12m": 0.8728,
-   "survival_36m": 0.5013,
-   "ci_low_36m": 0.3784,
-   "ci_high_36m": 0.6122,
-   "survival_60m": 0.3201
+   "survival_12m": 0.8712,
+   "survival_36m": 0.4942,
+   "ci_low_36m": 0.3708,
+   "ci_high_36m": 0.6061,
+   "survival_60m": 0.313
   },
   {
    "scouted_slug": "elmhurst",
    "premises_licenses": 556,
    "running_now": 388,
-   "survival_12m": 0.9053,
-   "survival_36m": 0.6264,
-   "ci_low_36m": 0.5431,
-   "ci_high_36m": 0.6988,
-   "survival_60m": 0.423
+   "survival_12m": 0.9031,
+   "survival_36m": 0.6199,
+   "ci_low_36m": 0.5358,
+   "ci_high_36m": 0.6932,
+   "survival_60m": 0.4169
   },
   {
    "scouted_slug": "financial-district-battery-park-city",
    "premises_licenses": 437,
    "running_now": 294,
-   "survival_12m": 0.9344,
-   "survival_36m": 0.6262,
-   "ci_low_36m": 0.5205,
-   "ci_high_36m": 0.715,
-   "survival_60m": 0.4623
+   "survival_12m": 0.9336,
+   "survival_36m": 0.615,
+   "ci_low_36m": 0.5074,
+   "ci_high_36m": 0.7058,
+   "survival_60m": 0.4525
   },
   {
    "scouted_slug": "flatbush",
    "premises_licenses": 317,
    "running_now": 193,
-   "survival_12m": 0.9224,
-   "survival_36m": 0.6867,
-   "ci_low_36m": 0.5818,
-   "ci_high_36m": 0.7704,
-   "survival_60m": 0.4959
+   "survival_12m": 0.9216,
+   "survival_36m": 0.681,
+   "ci_low_36m": 0.5749,
+   "ci_high_36m": 0.766,
+   "survival_60m": 0.4889
   },
   {
    "scouted_slug": "flatbush-west-ditmas-park-parkville",
    "premises_licenses": 305,
    "running_now": 204,
-   "survival_12m": 0.8682,
-   "survival_36m": 0.6853,
-   "ci_low_36m": 0.5728,
-   "ci_high_36m": 0.7739,
-   "survival_60m": 0.4372
+   "survival_12m": 0.8657,
+   "survival_36m": 0.6814,
+   "ci_low_36m": 0.5681,
+   "ci_high_36m": 0.7708,
+   "survival_60m": 0.4307
   },
   {
    "scouted_slug": "flatlands",
    "premises_licenses": 388,
    "running_now": 257,
-   "survival_12m": 0.8921,
-   "survival_36m": 0.5783,
-   "ci_low_36m": 0.4721,
-   "ci_high_36m": 0.6705,
-   "survival_60m": 0.4564
+   "survival_12m": 0.8904,
+   "survival_36m": 0.5731,
+   "ci_low_36m": 0.4663,
+   "ci_high_36m": 0.6661,
+   "survival_60m": 0.451
   },
   {
    "scouted_slug": "flushing-willets-point",
    "premises_licenses": 665,
    "running_now": 459,
-   "survival_12m": 0.9151,
-   "survival_36m": 0.6589,
-   "ci_low_36m": 0.5891,
-   "ci_high_36m": 0.7197,
-   "survival_60m": 0.4676
+   "survival_12m": 0.9136,
+   "survival_36m": 0.6528,
+   "ci_low_36m": 0.5823,
+   "ci_high_36m": 0.7144,
+   "survival_60m": 0.4612
   },
   {
    "scouted_slug": "fordham-heights",
    "premises_licenses": 258,
    "running_now": 166,
-   "survival_12m": 0.9066,
-   "survival_36m": 0.5785,
-   "ci_low_36m": 0.4467,
-   "ci_high_36m": 0.6895,
-   "survival_60m": 0.4371
+   "survival_12m": 0.9051,
+   "survival_36m": 0.5735,
+   "ci_low_36m": 0.4411,
+   "ci_high_36m": 0.6855,
+   "survival_60m": 0.4311
   },
   {
    "scouted_slug": "forest-hills",
    "premises_licenses": 394,
    "running_now": 269,
-   "survival_12m": 0.9291,
-   "survival_36m": 0.6178,
-   "ci_low_36m": 0.5224,
-   "ci_high_36m": 0.6996,
-   "survival_60m": 0.4588
+   "survival_12m": 0.9277,
+   "survival_36m": 0.6104,
+   "ci_low_36m": 0.5141,
+   "ci_high_36m": 0.6934,
+   "survival_60m": 0.4509
   },
   {
    "scouted_slug": "glendale",
    "premises_licenses": 239,
    "running_now": 159,
-   "survival_12m": 0.9224,
-   "survival_36m": 0.6131,
-   "ci_low_36m": 0.4709,
-   "ci_high_36m": 0.7277,
-   "survival_60m": 0.3859
+   "survival_12m": 0.9212,
+   "survival_36m": 0.606,
+   "ci_low_36m": 0.4627,
+   "ci_high_36m": 0.7222,
+   "survival_60m": 0.3795
   },
   {
    "scouted_slug": "gramercy",
    "premises_licenses": 173,
    "running_now": 94,
-   "survival_12m": 0.8601,
-   "survival_36m": 0.4614,
-   "ci_low_36m": 0.3138,
-   "ci_high_36m": 0.5968,
-   "survival_60m": 0.3148
+   "survival_12m": 0.8583,
+   "survival_36m": 0.4528,
+   "ci_low_36m": 0.3053,
+   "ci_high_36m": 0.5892,
+   "survival_60m": 0.3085
   },
   {
    "scouted_slug": "grasmere-arrochar-south-beach-dongan-hills",
    "premises_licenses": 282,
    "running_now": 203,
-   "survival_12m": 0.9608,
-   "survival_36m": 0.729,
-   "ci_low_36m": 0.6111,
-   "ci_high_36m": 0.8164,
-   "survival_60m": 0.5808
+   "survival_12m": 0.9602,
+   "survival_36m": 0.7246,
+   "ci_low_36m": 0.6053,
+   "ci_high_36m": 0.8132,
+   "survival_60m": 0.5751
   },
   {
    "scouted_slug": "gravesend-east-homecrest",
    "premises_licenses": 442,
    "running_now": 279,
-   "survival_12m": 0.9158,
-   "survival_36m": 0.6123,
-   "ci_low_36m": 0.5241,
-   "ci_high_36m": 0.689,
-   "survival_60m": 0.3758
+   "survival_12m": 0.9139,
+   "survival_36m": 0.6057,
+   "ci_low_36m": 0.5167,
+   "ci_high_36m": 0.6833,
+   "survival_60m": 0.3695
   },
   {
    "scouted_slug": "gravesend-west",
    "premises_licenses": 437,
    "running_now": 287,
-   "survival_12m": 0.9302,
-   "survival_36m": 0.5679,
-   "ci_low_36m": 0.4783,
-   "ci_high_36m": 0.6478,
-   "survival_60m": 0.3841
+   "survival_12m": 0.9283,
+   "survival_36m": 0.562,
+   "ci_low_36m": 0.4719,
+   "ci_high_36m": 0.6427,
+   "survival_60m": 0.3764
   },
   {
    "scouted_slug": "great-kills-eltingville",
    "premises_licenses": 270,
    "running_now": 186,
-   "survival_12m": 0.9163,
-   "survival_36m": 0.707,
-   "ci_low_36m": 0.5715,
-   "ci_high_36m": 0.8067,
-   "survival_60m": 0.4398
+   "survival_12m": 0.9146,
+   "survival_36m": 0.7042,
+   "ci_low_36m": 0.5679,
+   "ci_high_36m": 0.8046,
+   "survival_60m": 0.4306
   },
   {
    "scouted_slug": "greenpoint",
    "premises_licenses": 306,
    "running_now": 203,
-   "survival_12m": 0.976,
-   "survival_36m": 0.6469,
-   "ci_low_36m": 0.5146,
-   "ci_high_36m": 0.7516,
-   "survival_60m": 0.5187
+   "survival_12m": 0.9631,
+   "survival_36m": 0.6407,
+   "ci_low_36m": 0.507,
+   "ci_high_36m": 0.747,
+   "survival_60m": 0.5112
   },
   {
    "scouted_slug": "greenwich-village",
    "premises_licenses": 242,
    "running_now": 164,
-   "survival_12m": 0.9542,
-   "survival_36m": 0.639,
-   "ci_low_36m": 0.5001,
-   "ci_high_36m": 0.7486,
-   "survival_60m": 0.4645
+   "survival_12m": 0.9529,
+   "survival_36m": 0.6343,
+   "ci_low_36m": 0.4947,
+   "ci_high_36m": 0.7449,
+   "survival_60m": 0.4598
   },
   {
    "scouted_slug": "hamilton-heights-sugar-hill",
    "premises_licenses": 179,
    "running_now": 98,
-   "survival_12m": 0.9467,
-   "survival_36m": 0.7123,
-   "ci_low_36m": 0.5713,
-   "ci_high_36m": 0.8141,
-   "survival_60m": 0.4581
+   "survival_12m": 0.9458,
+   "survival_36m": 0.7082,
+   "ci_low_36m": 0.5661,
+   "ci_high_36m": 0.8112,
+   "survival_60m": 0.4534
   },
   {
    "scouted_slug": "harlem",
    "premises_licenses": 423,
    "running_now": 232,
-   "survival_12m": 0.8729,
-   "survival_36m": 0.5427,
-   "ci_low_36m": 0.444,
-   "ci_high_36m": 0.6312,
-   "survival_60m": 0.3572
+   "survival_12m": 0.8623,
+   "survival_36m": 0.5346,
+   "ci_low_36m": 0.4353,
+   "ci_high_36m": 0.6241,
+   "survival_60m": 0.3493
   },
   {
    "scouted_slug": "hells-kitchen",
    "premises_licenses": 446,
    "running_now": 306,
-   "survival_12m": 0.9347,
-   "survival_36m": 0.7101,
-   "ci_low_36m": 0.6151,
-   "ci_high_36m": 0.7856,
-   "survival_60m": 0.5717
+   "survival_12m": 0.9334,
+   "survival_36m": 0.7043,
+   "ci_low_36m": 0.6081,
+   "ci_high_36m": 0.7811,
+   "survival_60m": 0.564
   },
   {
    "scouted_slug": "hunts-point",
    "premises_licenses": 167,
    "running_now": 112,
-   "survival_12m": 0.9387,
-   "survival_36m": 0.7264,
-   "ci_low_36m": 0.5542,
-   "ci_high_36m": 0.8411,
-   "survival_60m": 0.2257
+   "survival_12m": 0.9366,
+   "survival_36m": 0.7169,
+   "ci_low_36m": 0.5415,
+   "ci_high_36m": 0.8348,
+   "survival_60m": 0.22
   },
   {
    "scouted_slug": "inwood",
    "premises_licenses": 164,
    "running_now": 107,
-   "survival_12m": 0.913,
-   "survival_36m": 0.7361,
-   "ci_low_36m": 0.5817,
-   "ci_high_36m": 0.841,
-   "survival_60m": 0.578
+   "survival_12m": 0.9116,
+   "survival_36m": 0.7322,
+   "ci_low_36m": 0.5764,
+   "ci_high_36m": 0.8383,
+   "survival_60m": 0.5735
   },
   {
    "scouted_slug": "jackson-heights",
    "premises_licenses": 599,
    "running_now": 417,
-   "survival_12m": 0.9121,
-   "survival_36m": 0.6276,
-   "ci_low_36m": 0.5499,
-   "ci_high_36m": 0.6956,
-   "survival_60m": 0.4175
+   "survival_12m": 0.9104,
+   "survival_36m": 0.6203,
+   "ci_low_36m": 0.5417,
+   "ci_high_36m": 0.6894,
+   "survival_60m": 0.41
   },
   {
    "scouted_slug": "jamaica",
    "premises_licenses": 691,
    "running_now": 474,
-   "survival_12m": 0.9431,
-   "survival_36m": 0.6259,
-   "ci_low_36m": 0.5534,
-   "ci_high_36m": 0.6899,
-   "survival_60m": 0.4318
+   "survival_12m": 0.9419,
+   "survival_36m": 0.6196,
+   "ci_low_36m": 0.5465,
+   "ci_high_36m": 0.6844,
+   "survival_60m": 0.4254
   },
   {
    "scouted_slug": "jamaica-hills-briarwood",
    "premises_licenses": 172,
    "running_now": 113,
-   "survival_12m": 0.9001,
-   "survival_36m": 0.5085,
-   "ci_low_36m": 0.3564,
-   "ci_high_36m": 0.6419,
-   "survival_60m": 0.3299
+   "survival_12m": 0.8994,
+   "survival_36m": 0.4997,
+   "ci_low_36m": 0.3471,
+   "ci_high_36m": 0.6345,
+   "survival_60m": 0.3217
   },
   {
    "scouted_slug": "kensington",
    "premises_licenses": 408,
    "running_now": 274,
-   "survival_12m": 0.9807,
-   "survival_36m": 0.6407,
-   "ci_low_36m": 0.5504,
-   "ci_high_36m": 0.7176,
-   "survival_60m": 0.5221
+   "survival_12m": 0.9806,
+   "survival_36m": 0.6359,
+   "ci_low_36m": 0.5448,
+   "ci_high_36m": 0.7136,
+   "survival_60m": 0.5164
   },
   {
    "scouted_slug": "long-island-city-hunters-point",
    "premises_licenses": 196,
    "running_now": 134,
-   "survival_12m": 0.9692,
-   "survival_36m": 0.6655,
-   "ci_low_36m": 0.5325,
-   "ci_high_36m": 0.7686,
-   "survival_60m": 0.4353
+   "survival_12m": 0.969,
+   "survival_36m": 0.6612,
+   "ci_low_36m": 0.5272,
+   "ci_high_36m": 0.7654,
+   "survival_60m": 0.4283
   },
   {
    "scouted_slug": "longwood",
    "premises_licenses": 203,
    "running_now": 133,
-   "survival_12m": 0.9574,
-   "survival_36m": 0.5574,
-   "ci_low_36m": 0.4171,
-   "ci_high_36m": 0.6767,
-   "survival_60m": 0.4142
+   "survival_12m": 0.957,
+   "survival_36m": 0.5379,
+   "ci_low_36m": 0.3984,
+   "ci_high_36m": 0.6585,
+   "survival_60m": 0.4093
   },
   {
    "scouted_slug": "lower-east-side",
    "premises_licenses": 245,
    "running_now": 152,
-   "survival_12m": 0.9844,
-   "survival_36m": 0.5977,
-   "ci_low_36m": 0.44,
-   "ci_high_36m": 0.7243,
-   "survival_60m": 0.426
+   "survival_12m": 0.9841,
+   "survival_36m": 0.5879,
+   "ci_low_36m": 0.43,
+   "ci_high_36m": 0.7159,
+   "survival_60m": 0.4172
   },
   {
    "scouted_slug": "madison",
    "premises_licenses": 337,
    "running_now": 230,
-   "survival_12m": 0.8365,
-   "survival_36m": 0.5833,
-   "ci_low_36m": 0.475,
-   "ci_high_36m": 0.6769,
-   "survival_60m": 0.4593
+   "survival_12m": 0.8325,
+   "survival_36m": 0.5742,
+   "ci_low_36m": 0.4649,
+   "ci_high_36m": 0.669,
+   "survival_60m": 0.4484
   },
   {
    "scouted_slug": "mapleton-midwood-west",
    "premises_licenses": 158,
    "running_now": 112,
-   "survival_12m": 0.87,
-   "survival_36m": 0.6576,
-   "ci_low_36m": 0.4871,
-   "ci_high_36m": 0.7833,
-   "survival_60m": 0.5514
+   "survival_12m": 0.8676,
+   "survival_36m": 0.6502,
+   "ci_low_36m": 0.4773,
+   "ci_high_36m": 0.7783,
+   "survival_60m": 0.5439
   },
   {
    "scouted_slug": "marine-park-mill-basin-bergen-beach",
    "premises_licenses": 265,
    "running_now": 166,
-   "survival_12m": 0.9233,
-   "survival_36m": 0.597,
-   "ci_low_36m": 0.4703,
-   "ci_high_36m": 0.7027,
-   "survival_60m": 0.3012
+   "survival_12m": 0.9229,
+   "survival_36m": 0.5898,
+   "ci_low_36m": 0.4619,
+   "ci_high_36m": 0.697,
+   "survival_60m": 0.2941
   },
   {
    "scouted_slug": "mariners-harbor-arlington-graniteville",
    "premises_licenses": 245,
    "running_now": 156,
-   "survival_12m": 0.8826,
-   "survival_36m": 0.6696,
-   "ci_low_36m": 0.5456,
-   "ci_high_36m": 0.7668,
-   "survival_60m": 0.4633
+   "survival_12m": 0.8792,
+   "survival_36m": 0.6657,
+   "ci_low_36m": 0.541,
+   "ci_high_36m": 0.7637,
+   "survival_60m": 0.4595
   },
   {
    "scouted_slug": "maspeth",
    "premises_licenses": 341,
    "running_now": 232,
-   "survival_12m": 0.9061,
-   "survival_36m": 0.6224,
-   "ci_low_36m": 0.5003,
-   "ci_high_36m": 0.7229,
-   "survival_60m": 0.4465
+   "survival_12m": 0.9041,
+   "survival_36m": 0.6176,
+   "ci_low_36m": 0.4947,
+   "ci_high_36m": 0.7189,
+   "survival_60m": 0.4414
   },
   {
    "scouted_slug": "melrose",
    "premises_licenses": 229,
    "running_now": 142,
-   "survival_12m": 0.9358,
-   "survival_36m": 0.6611,
-   "ci_low_36m": 0.5255,
-   "ci_high_36m": 0.7663,
-   "survival_60m": 0.3806
+   "survival_12m": 0.9342,
+   "survival_36m": 0.6539,
+   "ci_low_36m": 0.5169,
+   "ci_high_36m": 0.7607,
+   "survival_60m": 0.3712
   },
   {
    "scouted_slug": "middle-village",
    "premises_licenses": 208,
    "running_now": 146,
-   "survival_12m": 0.8231,
-   "survival_36m": 0.6041,
-   "ci_low_36m": 0.4558,
-   "ci_high_36m": 0.7238,
-   "survival_60m": 0.456
+   "survival_12m": 0.8195,
+   "survival_36m": 0.5996,
+   "ci_low_36m": 0.4508,
+   "ci_high_36m": 0.7202,
+   "survival_60m": 0.4517
   },
   {
    "scouted_slug": "midtown",
    "premises_licenses": 2640,
    "running_now": 1918,
-   "survival_12m": 0.9301,
-   "survival_36m": 0.6776,
-   "ci_low_36m": 0.639,
-   "ci_high_36m": 0.7131,
-   "survival_60m": 0.5392
+   "survival_12m": 0.9277,
+   "survival_36m": 0.6688,
+   "ci_low_36m": 0.6295,
+   "ci_high_36m": 0.705,
+   "survival_60m": 0.5319
   },
   {
    "scouted_slug": "midwood",
    "premises_licenses": 219,
    "running_now": 148,
-   "survival_12m": 0.9182,
-   "survival_36m": 0.6275,
-   "ci_low_36m": 0.4975,
-   "ci_high_36m": 0.7326,
-   "survival_60m": 0.3836
+   "survival_12m": 0.9176,
+   "survival_36m": 0.6179,
+   "ci_low_36m": 0.4855,
+   "ci_high_36m": 0.7257,
+   "survival_60m": 0.3737
   },
   {
    "scouted_slug": "mott-haven-port-morris",
    "premises_licenses": 302,
    "running_now": 177,
-   "survival_12m": 0.8899,
-   "survival_36m": 0.5614,
-   "ci_low_36m": 0.4506,
-   "ci_high_36m": 0.6583,
-   "survival_60m": 0.3189
+   "survival_12m": 0.8774,
+   "survival_36m": 0.5539,
+   "ci_low_36m": 0.4425,
+   "ci_high_36m": 0.6518,
+   "survival_60m": 0.3115
   },
   {
    "scouted_slug": "mount-eden-claremont-west",
    "premises_licenses": 255,
    "running_now": 152,
-   "survival_12m": 0.8572,
-   "survival_36m": 0.5701,
-   "ci_low_36m": 0.4425,
-   "ci_high_36m": 0.679,
-   "survival_60m": 0.3845
+   "survival_12m": 0.8393,
+   "survival_36m": 0.5634,
+   "ci_low_36m": 0.435,
+   "ci_high_36m": 0.6733,
+   "survival_60m": 0.3768
   },
   {
    "scouted_slug": "mount-hope",
    "premises_licenses": 262,
    "running_now": 158,
-   "survival_12m": 0.9149,
-   "survival_36m": 0.6461,
-   "ci_low_36m": 0.5346,
-   "ci_high_36m": 0.7373,
-   "survival_60m": 0.4098
+   "survival_12m": 0.914,
+   "survival_36m": 0.6396,
+   "ci_low_36m": 0.5269,
+   "ci_high_36m": 0.7322,
+   "survival_60m": 0.4021
   },
   {
    "scouted_slug": "murray-hill-broadway-flushing",
    "premises_licenses": 220,
    "running_now": 153,
-   "survival_12m": 0.8857,
-   "survival_36m": 0.6678,
-   "ci_low_36m": 0.5169,
-   "ci_high_36m": 0.7811,
-   "survival_60m": 0.5205
+   "survival_12m": 0.8835,
+   "survival_36m": 0.6643,
+   "ci_low_36m": 0.5125,
+   "ci_high_36m": 0.7786,
+   "survival_60m": 0.5145
   },
   {
    "scouted_slug": "murray-hill-kips-bay",
    "premises_licenses": 284,
    "running_now": 194,
-   "survival_12m": 0.8861,
-   "survival_36m": 0.6741,
-   "ci_low_36m": 0.5298,
-   "ci_high_36m": 0.7828,
-   "survival_60m": 0.6185
+   "survival_12m": 0.8848,
+   "survival_36m": 0.6698,
+   "ci_low_36m": 0.5245,
+   "ci_high_36m": 0.7796,
+   "survival_60m": 0.6142
   },
   {
    "scouted_slug": "new-dorp-midland-beach",
    "premises_licenses": 244,
    "running_now": 168,
-   "survival_12m": 0.9262,
-   "survival_36m": 0.7789,
-   "ci_low_36m": 0.65,
-   "ci_high_36m": 0.865,
-   "survival_60m": 0.5364
+   "survival_12m": 0.9251,
+   "survival_36m": 0.7734,
+   "ci_low_36m": 0.6421,
+   "ci_high_36m": 0.8616,
+   "survival_60m": 0.5289
   },
   {
    "scouted_slug": "new-springville-willowbrook-bulls-head-travis",
    "premises_licenses": 294,
    "running_now": 205,
-   "survival_12m": 0.9701,
-   "survival_36m": 0.669,
-   "ci_low_36m": 0.5415,
-   "ci_high_36m": 0.7683,
-   "survival_60m": 0.5365
+   "survival_12m": 0.9692,
+   "survival_36m": 0.6472,
+   "ci_low_36m": 0.5179,
+   "ci_high_36m": 0.7501,
+   "survival_60m": 0.531
   },
   {
    "scouted_slug": "north-corona",
    "premises_licenses": 308,
    "running_now": 192,
-   "survival_12m": 0.8918,
-   "survival_36m": 0.5583,
-   "ci_low_36m": 0.4565,
-   "ci_high_36m": 0.6483,
-   "survival_60m": 0.3283
+   "survival_12m": 0.8897,
+   "survival_36m": 0.5508,
+   "ci_low_36m": 0.4482,
+   "ci_high_36m": 0.642,
+   "survival_60m": 0.3206
   },
   {
    "scouted_slug": "norwood",
    "premises_licenses": 171,
    "running_now": 113,
    "survival_12m": 1.0,
-   "survival_36m": 0.7006,
-   "ci_low_36m": 0.5397,
-   "ci_high_36m": 0.8144,
-   "survival_60m": 0.5261
+   "survival_36m": 0.6952,
+   "ci_low_36m": 0.5323,
+   "ci_high_36m": 0.811,
+   "survival_60m": 0.5156
   },
   {
    "scouted_slug": "ozone-park",
    "premises_licenses": 201,
    "running_now": 143,
-   "survival_12m": 0.9448,
-   "survival_36m": 0.6209,
-   "ci_low_36m": 0.4638,
-   "ci_high_36m": 0.7441,
-   "survival_60m": 0.3839
+   "survival_12m": 0.9438,
+   "survival_36m": 0.6105,
+   "ci_low_36m": 0.4514,
+   "ci_high_36m": 0.7362,
+   "survival_60m": 0.3736
   },
   {
    "scouted_slug": "ozone-park-north",
    "premises_licenses": 185,
    "running_now": 129,
    "survival_12m": 0.9787,
-   "survival_36m": 0.6246,
-   "ci_low_36m": 0.4753,
-   "ci_high_36m": 0.7425,
-   "survival_60m": 0.3527
+   "survival_36m": 0.6202,
+   "ci_low_36m": 0.4702,
+   "ci_high_36m": 0.7391,
+   "survival_60m": 0.3442
   },
   {
    "scouted_slug": "park-slope",
    "premises_licenses": 224,
    "running_now": 158,
-   "survival_12m": 0.9424,
-   "survival_36m": 0.8385,
-   "ci_low_36m": 0.6862,
-   "ci_high_36m": 0.9209,
-   "survival_60m": 0.5506
+   "survival_12m": 0.939,
+   "survival_36m": 0.8274,
+   "ci_low_36m": 0.6654,
+   "ci_high_36m": 0.9157,
+   "survival_60m": 0.5253
   },
   {
    "scouted_slug": "pelham-gardens",
    "premises_licenses": 182,
    "running_now": 131,
-   "survival_12m": 0.9244,
-   "survival_36m": 0.6754,
-   "ci_low_36m": 0.5237,
-   "ci_high_36m": 0.7881,
-   "survival_60m": 0.4735
+   "survival_12m": 0.9227,
+   "survival_36m": 0.6692,
+   "ci_low_36m": 0.5152,
+   "ci_high_36m": 0.7841,
+   "survival_60m": 0.4641
   },
   {
    "scouted_slug": "pelham-parkway-van-nest",
    "premises_licenses": 187,
    "running_now": 124,
-   "survival_12m": 0.8838,
-   "survival_36m": 0.6103,
-   "ci_low_36m": 0.4561,
-   "ci_high_36m": 0.733,
-   "survival_60m": 0.4967
+   "survival_12m": 0.8827,
+   "survival_36m": 0.6046,
+   "ci_low_36m": 0.4493,
+   "ci_high_36m": 0.7287,
+   "survival_60m": 0.4917
   },
   {
    "scouted_slug": "port-richmond",
    "premises_licenses": 272,
    "running_now": 189,
-   "survival_12m": 0.9486,
-   "survival_36m": 0.6848,
-   "ci_low_36m": 0.5593,
-   "ci_high_36m": 0.7813,
-   "survival_60m": 0.5411
+   "survival_12m": 0.9477,
+   "survival_36m": 0.681,
+   "ci_low_36m": 0.5546,
+   "ci_high_36m": 0.7785,
+   "survival_60m": 0.5355
   },
   {
    "scouted_slug": "prospect-lefferts-gardens-wingate",
    "premises_licenses": 165,
    "running_now": 92,
-   "survival_12m": 0.9135,
-   "survival_36m": 0.604,
-   "ci_low_36m": 0.4513,
-   "ci_high_36m": 0.7266,
-   "survival_60m": 0.4584
+   "survival_12m": 0.9121,
+   "survival_36m": 0.598,
+   "ci_low_36m": 0.4442,
+   "ci_high_36m": 0.722,
+   "survival_60m": 0.4365
   },
   {
    "scouted_slug": "queens-village",
    "premises_licenses": 298,
    "running_now": 207,
-   "survival_12m": 0.9699,
-   "survival_36m": 0.7191,
-   "ci_low_36m": 0.5941,
-   "ci_high_36m": 0.8116,
-   "survival_60m": 0.5208
+   "survival_12m": 0.9695,
+   "survival_36m": 0.7142,
+   "ci_low_36m": 0.5876,
+   "ci_high_36m": 0.8081,
+   "survival_60m": 0.5148
   },
   {
    "scouted_slug": "queensbridge-ravenswood-dutch-kills",
    "premises_licenses": 287,
    "running_now": 206,
-   "survival_12m": 0.9241,
-   "survival_36m": 0.7137,
-   "ci_low_36m": 0.597,
-   "ci_high_36m": 0.8021,
-   "survival_60m": 0.5367
+   "survival_12m": 0.9231,
+   "survival_36m": 0.7047,
+   "ci_low_36m": 0.5857,
+   "ci_high_36m": 0.7954,
+   "survival_60m": 0.5277
   },
   {
    "scouted_slug": "rego-park",
    "premises_licenses": 201,
    "running_now": 119,
-   "survival_12m": 0.873,
-   "survival_36m": 0.5817,
-   "ci_low_36m": 0.4492,
-   "ci_high_36m": 0.6929,
-   "survival_60m": 0.3724
+   "survival_12m": 0.8716,
+   "survival_36m": 0.5737,
+   "ci_low_36m": 0.4398,
+   "ci_high_36m": 0.6867,
+   "survival_60m": 0.3667
   },
   {
    "scouted_slug": "richmond-hill",
    "premises_licenses": 312,
    "running_now": 197,
-   "survival_12m": 0.8279,
-   "survival_36m": 0.4744,
-   "ci_low_36m": 0.3653,
-   "ci_high_36m": 0.5757,
-   "survival_60m": 0.27
+   "survival_12m": 0.8255,
+   "survival_36m": 0.4683,
+   "ci_low_36m": 0.359,
+   "ci_high_36m": 0.5702,
+   "survival_60m": 0.2645
   },
   {
    "scouted_slug": "ridgewood",
    "premises_licenses": 506,
    "running_now": 326,
-   "survival_12m": 0.9049,
-   "survival_36m": 0.6869,
-   "ci_low_36m": 0.603,
-   "ci_high_36m": 0.7567,
-   "survival_60m": 0.4953
+   "survival_12m": 0.9038,
+   "survival_36m": 0.6736,
+   "ci_low_36m": 0.5882,
+   "ci_high_36m": 0.7452,
+   "survival_60m": 0.4896
   },
   {
    "scouted_slug": "sheepshead-bay-manhattan-beach-gerritsen-beach",
    "premises_licenses": 464,
    "running_now": 295,
-   "survival_12m": 0.856,
-   "survival_36m": 0.5527,
-   "ci_low_36m": 0.4726,
-   "ci_high_36m": 0.6255,
-   "survival_60m": 0.3688
+   "survival_12m": 0.8527,
+   "survival_36m": 0.5444,
+   "ci_low_36m": 0.4638,
+   "ci_high_36m": 0.6181,
+   "survival_60m": 0.3617
   },
   {
    "scouted_slug": "soho",
    "premises_licenses": 307,
    "running_now": 232,
-   "survival_12m": 0.9457,
-   "survival_36m": 0.7686,
-   "ci_low_36m": 0.6275,
-   "ci_high_36m": 0.8619,
-   "survival_60m": 0.5213
+   "survival_12m": 0.9447,
+   "survival_36m": 0.7636,
+   "ci_low_36m": 0.6206,
+   "ci_high_36m": 0.8586,
+   "survival_60m": 0.516
   },
   {
    "scouted_slug": "soundview-bruckner-bronx-river",
    "premises_licenses": 335,
    "running_now": 206,
-   "survival_12m": 0.9343,
-   "survival_36m": 0.6176,
-   "ci_low_36m": 0.5128,
-   "ci_high_36m": 0.7062,
-   "survival_60m": 0.4462
+   "survival_12m": 0.9332,
+   "survival_36m": 0.6118,
+   "ci_low_36m": 0.5063,
+   "ci_high_36m": 0.7014,
+   "survival_60m": 0.4374
   },
   {
    "scouted_slug": "south-jamaica",
    "premises_licenses": 192,
    "running_now": 121,
-   "survival_12m": 0.8389,
-   "survival_36m": 0.503,
-   "ci_low_36m": 0.3655,
-   "ci_high_36m": 0.6255,
-   "survival_60m": 0.3029
+   "survival_12m": 0.8363,
+   "survival_36m": 0.4962,
+   "ci_low_36m": 0.3584,
+   "ci_high_36m": 0.6196,
+   "survival_60m": 0.2962
   },
   {
    "scouted_slug": "south-ozone-park",
    "premises_licenses": 746,
    "running_now": 520,
-   "survival_12m": 0.9297,
-   "survival_36m": 0.666,
-   "ci_low_36m": 0.5977,
-   "ci_high_36m": 0.7255,
-   "survival_60m": 0.4526
+   "survival_12m": 0.9288,
+   "survival_36m": 0.6603,
+   "ci_low_36m": 0.5912,
+   "ci_high_36m": 0.7206,
+   "survival_60m": 0.4461
   },
   {
    "scouted_slug": "south-richmond-hill",
    "premises_licenses": 247,
    "running_now": 160,
-   "survival_12m": 0.95,
-   "survival_36m": 0.5466,
-   "ci_low_36m": 0.4264,
-   "ci_high_36m": 0.6517,
-   "survival_60m": 0.3667
+   "survival_12m": 0.9491,
+   "survival_36m": 0.5407,
+   "ci_low_36m": 0.4198,
+   "ci_high_36m": 0.6468,
+   "survival_60m": 0.3603
   },
   {
    "scouted_slug": "st-albans",
    "premises_licenses": 203,
    "running_now": 128,
-   "survival_12m": 0.9422,
-   "survival_36m": 0.7532,
-   "ci_low_36m": 0.6133,
-   "ci_high_36m": 0.8484,
-   "survival_60m": 0.4843
+   "survival_12m": 0.9418,
+   "survival_36m": 0.7492,
+   "ci_low_36m": 0.6077,
+   "ci_high_36m": 0.8458,
+   "survival_60m": 0.4761
   },
   {
    "scouted_slug": "sunnyside",
    "premises_licenses": 339,
    "running_now": 214,
-   "survival_12m": 0.9154,
-   "survival_36m": 0.5807,
-   "ci_low_36m": 0.4746,
-   "ci_high_36m": 0.6727,
-   "survival_60m": 0.3726
+   "survival_12m": 0.9139,
+   "survival_36m": 0.5754,
+   "ci_low_36m": 0.4688,
+   "ci_high_36m": 0.6682,
+   "survival_60m": 0.3628
   },
   {
    "scouted_slug": "sunset-park-central",
    "premises_licenses": 322,
    "running_now": 222,
-   "survival_12m": 0.9646,
-   "survival_36m": 0.6695,
-   "ci_low_36m": 0.5626,
-   "ci_high_36m": 0.7558,
-   "survival_60m": 0.4486
+   "survival_12m": 0.9644,
+   "survival_36m": 0.6635,
+   "ci_low_36m": 0.5555,
+   "ci_high_36m": 0.7511,
+   "survival_60m": 0.4421
   },
   {
    "scouted_slug": "sunset-park-east-borough-park-west",
    "premises_licenses": 194,
    "running_now": 124,
-   "survival_12m": 0.8966,
-   "survival_36m": 0.5763,
-   "ci_low_36m": 0.443,
-   "ci_high_36m": 0.6887,
-   "survival_60m": 0.4648
+   "survival_12m": 0.8957,
+   "survival_36m": 0.5704,
+   "ci_low_36m": 0.4361,
+   "ci_high_36m": 0.684,
+   "survival_60m": 0.4583
   },
   {
    "scouted_slug": "sunset-park-west",
    "premises_licenses": 509,
    "running_now": 349,
-   "survival_12m": 0.9186,
-   "survival_36m": 0.6196,
-   "ci_low_36m": 0.5253,
-   "ci_high_36m": 0.7005,
-   "survival_60m": 0.3932
+   "survival_12m": 0.9173,
+   "survival_36m": 0.6129,
+   "ci_low_36m": 0.5177,
+   "ci_high_36m": 0.6948,
+   "survival_60m": 0.386
   },
   {
    "scouted_slug": "throgs-neck-schuylerville",
    "premises_licenses": 192,
    "running_now": 132,
-   "survival_12m": 0.9441,
-   "survival_36m": 0.5029,
-   "ci_low_36m": 0.3511,
-   "ci_high_36m": 0.6367,
-   "survival_60m": 0.3592
+   "survival_12m": 0.9434,
+   "survival_36m": 0.4938,
+   "ci_low_36m": 0.3418,
+   "ci_high_36m": 0.6289,
+   "survival_60m": 0.3527
   },
   {
    "scouted_slug": "tottenville-charleston",
    "premises_licenses": 219,
    "running_now": 142,
-   "survival_12m": 0.9196,
-   "survival_36m": 0.6169,
-   "ci_low_36m": 0.4464,
-   "ci_high_36m": 0.7488,
-   "survival_60m": 0.4446
+   "survival_12m": 0.9176,
+   "survival_36m": 0.61,
+   "ci_low_36m": 0.4383,
+   "ci_high_36m": 0.7436,
+   "survival_60m": 0.4396
   },
   {
    "scouted_slug": "tremont",
    "premises_licenses": 200,
    "running_now": 110,
-   "survival_12m": 0.9041,
-   "survival_36m": 0.5551,
-   "ci_low_36m": 0.4318,
-   "ci_high_36m": 0.6619,
-   "survival_60m": 0.3819
+   "survival_12m": 0.9031,
+   "survival_36m": 0.5505,
+   "ci_low_36m": 0.4269,
+   "ci_high_36m": 0.658,
+   "survival_60m": 0.3756
   },
   {
    "scouted_slug": "tribeca",
    "premises_licenses": 209,
    "running_now": 129,
-   "survival_12m": 0.9342,
-   "survival_36m": 0.5253,
-   "ci_low_36m": 0.37,
-   "ci_high_36m": 0.6591,
-   "survival_60m": 0.3412
+   "survival_12m": 0.9334,
+   "survival_36m": 0.5213,
+   "ci_low_36m": 0.3657,
+   "ci_high_36m": 0.6558,
+   "survival_60m": 0.3378
   },
   {
    "scouted_slug": "university-heights-north-fordham",
    "premises_licenses": 189,
    "running_now": 119,
-   "survival_12m": 0.9119,
-   "survival_36m": 0.6419,
-   "ci_low_36m": 0.5012,
-   "ci_high_36m": 0.7524,
-   "survival_60m": 0.4207
+   "survival_12m": 0.9107,
+   "survival_36m": 0.6363,
+   "ci_low_36m": 0.4944,
+   "ci_high_36m": 0.7482,
+   "survival_60m": 0.4053
   },
   {
    "scouted_slug": "university-heights-south-morris-heights",
    "premises_licenses": 202,
    "running_now": 129,
    "survival_12m": 0.9831,
-   "survival_36m": 0.6767,
-   "ci_low_36m": 0.5402,
-   "ci_high_36m": 0.7806,
-   "survival_60m": 0.4131
+   "survival_36m": 0.6699,
+   "ci_low_36m": 0.5317,
+   "ci_high_36m": 0.7757,
+   "survival_60m": 0.4043
   },
   {
    "scouted_slug": "upper-east-side",
    "premises_licenses": 932,
    "running_now": 691,
-   "survival_12m": 0.9496,
-   "survival_36m": 0.7634,
-   "ci_low_36m": 0.6993,
-   "ci_high_36m": 0.8157,
-   "survival_60m": 0.6473
+   "survival_12m": 0.9489,
+   "survival_36m": 0.7586,
+   "ci_low_36m": 0.6933,
+   "ci_high_36m": 0.8118,
+   "survival_60m": 0.6419
   },
   {
    "scouted_slug": "upper-west-side",
    "premises_licenses": 711,
    "running_now": 469,
-   "survival_12m": 0.9493,
-   "survival_36m": 0.7263,
-   "ci_low_36m": 0.6503,
-   "ci_high_36m": 0.7885,
-   "survival_60m": 0.5668
+   "survival_12m": 0.9485,
+   "survival_36m": 0.7219,
+   "ci_low_36m": 0.6451,
+   "ci_high_36m": 0.7849,
+   "survival_60m": 0.5609
   },
   {
    "scouted_slug": "wakefield-woodlawn",
    "premises_licenses": 205,
    "running_now": 133,
-   "survival_12m": 0.943,
-   "survival_36m": 0.7437,
-   "ci_low_36m": 0.6055,
-   "ci_high_36m": 0.8397,
-   "survival_60m": 0.5157
+   "survival_12m": 0.9427,
+   "survival_36m": 0.7416,
+   "ci_low_36m": 0.6027,
+   "ci_high_36m": 0.8382,
+   "survival_60m": 0.5117
   },
   {
    "scouted_slug": "washington-heights-north",
    "premises_licenses": 324,
    "running_now": 193,
-   "survival_12m": 0.8693,
-   "survival_36m": 0.5514,
-   "ci_low_36m": 0.4426,
-   "ci_high_36m": 0.6474,
-   "survival_60m": 0.3539
+   "survival_12m": 0.8654,
+   "survival_36m": 0.5412,
+   "ci_low_36m": 0.4316,
+   "ci_high_36m": 0.6384,
+   "survival_60m": 0.3443
   },
   {
    "scouted_slug": "washington-heights-south",
    "premises_licenses": 266,
    "running_now": 169,
-   "survival_12m": 0.9293,
-   "survival_36m": 0.6779,
-   "ci_low_36m": 0.5668,
-   "ci_high_36m": 0.7662,
-   "survival_60m": 0.4424
+   "survival_12m": 0.9282,
+   "survival_36m": 0.672,
+   "ci_low_36m": 0.5597,
+   "ci_high_36m": 0.7617,
+   "survival_60m": 0.4329
   },
   {
    "scouted_slug": "west-new-brighton-silver-lake-grymes-hill",
    "premises_licenses": 161,
    "running_now": 104,
-   "survival_12m": 0.9362,
-   "survival_36m": 0.6997,
-   "ci_low_36m": 0.5461,
-   "ci_high_36m": 0.81,
-   "survival_60m": 0.4517
+   "survival_12m": 0.9343,
+   "survival_36m": 0.6942,
+   "ci_low_36m": 0.539,
+   "ci_high_36m": 0.8061,
+   "survival_60m": 0.429
   },
   {
    "scouted_slug": "west-village",
    "premises_licenses": 189,
    "running_now": 126,
-   "survival_12m": 0.9375,
-   "survival_36m": 0.6953,
-   "ci_low_36m": 0.5392,
-   "ci_high_36m": 0.8075,
-   "survival_60m": 0.4815
+   "survival_12m": 0.9366,
+   "survival_36m": 0.6854,
+   "ci_low_36m": 0.5259,
+   "ci_high_36m": 0.8008,
+   "survival_60m": 0.4724
   },
   {
    "scouted_slug": "westchester-square",
    "premises_licenses": 161,
    "running_now": 100,
-   "survival_12m": 0.9517,
-   "survival_36m": 0.7329,
-   "ci_low_36m": 0.5779,
-   "ci_high_36m": 0.8386,
-   "survival_60m": 0.4292
+   "survival_12m": 0.95,
+   "survival_36m": 0.7235,
+   "ci_low_36m": 0.5646,
+   "ci_high_36m": 0.8325,
+   "survival_60m": 0.4208
   },
   {
    "scouted_slug": "westerleigh-castleton-corners",
    "premises_licenses": 218,
    "running_now": 154,
-   "survival_12m": 0.9216,
-   "survival_36m": 0.7428,
-   "ci_low_36m": 0.5966,
-   "ci_high_36m": 0.8427,
-   "survival_60m": 0.6047
+   "survival_12m": 0.9207,
+   "survival_36m": 0.7353,
+   "ci_low_36m": 0.5853,
+   "ci_high_36m": 0.8382,
+   "survival_60m": 0.5959
   },
   {
    "scouted_slug": "whitestone-beechhurst",
    "premises_licenses": 157,
    "running_now": 107,
-   "survival_12m": 0.9394,
-   "survival_36m": 0.7391,
-   "ci_low_36m": 0.5585,
-   "ci_high_36m": 0.8547,
-   "survival_60m": 0.5281
+   "survival_12m": 0.9384,
+   "survival_36m": 0.7374,
+   "ci_low_36m": 0.5562,
+   "ci_high_36m": 0.8537,
+   "survival_60m": 0.5234
   },
   {
    "scouted_slug": "williamsbridge-olinville",
    "premises_licenses": 227,
    "running_now": 150,
-   "survival_12m": 0.9571,
-   "survival_36m": 0.7063,
-   "ci_low_36m": 0.5815,
-   "ci_high_36m": 0.8001,
-   "survival_60m": 0.425
+   "survival_12m": 0.9565,
+   "survival_36m": 0.7013,
+   "ci_low_36m": 0.5749,
+   "ci_high_36m": 0.7965,
+   "survival_60m": 0.4167
   },
   {
    "scouted_slug": "williamsburg",
    "premises_licenses": 377,
    "running_now": 245,
-   "survival_12m": 0.9007,
-   "survival_36m": 0.5598,
-   "ci_low_36m": 0.4531,
-   "ci_high_36m": 0.6537,
-   "survival_60m": 0.3963
+   "survival_12m": 0.8984,
+   "survival_36m": 0.553,
+   "ci_low_36m": 0.4457,
+   "ci_high_36m": 0.6478,
+   "survival_60m": 0.3851
   },
   {
    "scouted_slug": "woodhaven",
    "premises_licenses": 221,
    "running_now": 137,
-   "survival_12m": 0.8746,
-   "survival_36m": 0.5391,
-   "ci_low_36m": 0.4199,
-   "ci_high_36m": 0.644,
-   "survival_60m": 0.3534
+   "survival_12m": 0.8723,
+   "survival_36m": 0.5317,
+   "ci_low_36m": 0.4116,
+   "ci_high_36m": 0.6378,
+   "survival_60m": 0.3467
   },
   {
    "scouted_slug": "woodside",
    "premises_licenses": 316,
    "running_now": 210,
-   "survival_12m": 0.9102,
-   "survival_36m": 0.6168,
-   "ci_low_36m": 0.5027,
-   "ci_high_36m": 0.7122,
-   "survival_60m": 0.3946
+   "survival_12m": 0.9086,
+   "survival_36m": 0.6109,
+   "ci_low_36m": 0.4958,
+   "ci_high_36m": 0.7074,
+   "survival_60m": 0.3892
   }
  ]
 }

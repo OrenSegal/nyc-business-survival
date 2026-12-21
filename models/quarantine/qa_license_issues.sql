@@ -17,7 +17,7 @@ rules as (
     select license_nbr, 'expiration_missing_or_far_future', 'drop',
            expiration_date is null or expiration_date > cast('2035-12-31' as date) from src
     union all
-    select license_nbr, 'issue_after_pull_date', 'drop', issue_date > pulled_on from src
+    select license_nbr, 'issue_after_source_date', 'drop', issue_date > source_updated_on from src
     union all
     select license_nbr, 'ended_on_or_before_issue', 'drop',
            license_status in ('Expired', 'Failed to Renew', 'Surrendered', 'Revoked', 'Close', 'Out of Business')

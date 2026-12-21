@@ -16,7 +16,9 @@ models:
       - name: exit_day
         data_tests: [not_null]
       - name: end_date_imputed
-        description: Ended, but the expiration date is after the pull date, so the end date is the pull date.
+        description: >
+          Ended, but the expiration date is after the source's last update, so the end date is that
+          update date.
   - name: int_bbl_complaints
     description: Business complaints and placebo (HEAT/HOT WATER) complaints per parcel in the exposure window.
     columns:

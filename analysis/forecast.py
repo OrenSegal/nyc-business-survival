@@ -215,6 +215,14 @@ def count_verdict(c: pd.DataFrame) -> dict:
             "dates": len(c)}
 
 
+def without_largest(c: pd.DataFrame) -> dict:
+    """The count error again without the type with the most licenses, which can carry the pooled figure."""
+    big = c.n.idxmax()
+    rest = count_verdict(c.drop(big))
+    return {"largest": c.industry[big], "largest_share": float(c.n[big] / c.n.sum()),
+            "wape_naive_rest": rest["wape_naive"], "wape_model_rest": rest["wape_model"]}
+
+
 def verdicts(g: pd.DataFrame, unresolved: pd.DataFrame) -> dict:
     """Both pre-registered verdicts, and the same with unresolved rows counted as not renewed."""
     main_ = evaluate(g)
@@ -279,7 +287,7 @@ def exploratory(df: pd.DataFrame) -> dict:
     p = predict(m, te)
     c = counts(pd.concat([te[["license_nbr", "industry", "due_date", "not_renewed"]], p], axis=1), m["ind_rate"])
     return (evaluate(pd.concat([te[["not_renewed"]], p], axis=1), boot=False)
-            | {"n_train": len(tr), "count_backtest": count_verdict(c)})
+            | {"n_train": len(tr), "count_backtest": count_verdict(c) | without_largest(c)})
 
 
 def pct(x):
@@ -353,7 +361,9 @@ def report(res: dict, exp: dict, man: dict) -> tuple[str, dict]:
         f"Brier: logistic {exp['brier_logistic']:.4f}, boosted {exp['brier_gbm']:.4f}. Calibration slope: "
         f"logistic {exp['slope_logistic']:.2f}, boosted {exp['slope_gbm']:.2f}.", "",
         f"Counts, same split: weighted error {pct(exp['count_backtest']['wape_naive'])} for the naive type rate, "
-        f"{pct(exp['count_backtest']['wape_model'])} for the logistic model.", "",
+        f"{pct(exp['count_backtest']['wape_model'])} for the logistic model. Without {exp['count_backtest']['largest']}, "
+        f"{pct(exp['count_backtest']['largest_share'])} of the licenses: {pct(exp['count_backtest']['wape_naive_rest'])} "
+        f"and {pct(exp['count_backtest']['wape_model_rest'])}. One backtest, one renewal step.", "",
     ]
     keep = ("rule_10", "logistic_10", "gbm_10", "n", "nonrenew", "verdict_a", "verdict_b")
     best = res["verdict"]["main"] if "verdict" in res else res.get("interim", {})
@@ -453,7 +463,7 @@ def self_check():
         assert r1["verdict"]["counts"]["dates"] == 2 and "forecaster" in r1["verdict"]["counts"]
         assert r1["unresolved"] == 5 and r1["missing_from_ledger"] == 5 and r1["dropped_gone"] == 0
         assert r1["verdict"]["main"]["verdict_b"] == "switch", r1["verdict"]["main"]
-        text, block = report(r1, r1["interim"] | {"n_train": 1, "count_backtest": r1["verdict"]["counts"]}, {"frozen_on_pull": "x", "training_rows": 1,
+        text, block = report(r1, r1["interim"] | {"n_train": 1, "count_backtest": r1["verdict"]["counts"] | without_largest(pd.DataFrame(r1["counts_graded"]))}, {"frozen_on_pull": "x", "training_rows": 1,
                                                                     "training_nonrenewal": .2})
         assert "Verdict A:" in text and block["final"] and block["result"]["verdict_b"] == "switch"
         vf.write_text(vf.read_text().replace('"switch"', '"keep"'))
@@ -461,6 +471,10 @@ def self_check():
         assert "verdict" not in grade(fc, sl, date(2027, 6, 1), vf, rates)
     c = count_verdict(pd.DataFrame({"actual": [100., 50], "naive": [90., 50], "model": [100., 50], "lo": [80., 40], "hi": [99., 60]}))
     assert abs(c["wape_naive"] - 10 / 150) < 1e-12 and c["forecaster"] == "model" and c["inside_80"] == 1
+    # a large type forecast exactly hides a small one that is 20% off
+    c = without_largest(pd.DataFrame({"industry": ["small", "big"], "n": [100, 900], "actual": [50., 200], "naive": [40., 200],
+                                      "model": [50., 200], "lo": [0., 0], "hi": [99., 999]}))
+    assert c["largest"] == "big" and c["largest_share"] == .9 and abs(c["wape_naive_rest"] - .2) < 1e-12 and c["wape_model_rest"] == 0
     check_golden()
 
 

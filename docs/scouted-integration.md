@@ -21,15 +21,15 @@ multi-NTA neighborhood gets one curve from all its licenses rather than an avera
 
 ```json
 {
-  "as_of": "2026-12-07",
+  "as_of": "2026-11-27",
   "city_id": "nyc",
   "source": "...",
   "method": "...",
   "min_licenses": 150,
   "rows": [
     {"scouted_slug": "allerton", "premises_licenses": 195, "running_now": 130,
-     "survival_12m": 0.8995, "survival_36m": 0.6516,
-     "ci_low_36m": 0.5135, "ci_high_36m": 0.7593, "survival_60m": 0.4777}
+     "survival_12m": 0.899, "survival_36m": 0.65,
+     "ci_low_36m": 0.5116, "ci_high_36m": 0.7581, "survival_60m": 0.4765}
   ]
 }
 ```
@@ -38,13 +38,14 @@ multi-NTA neighborhood gets one curve from all its licenses rather than an avera
   2026-12-07 pull). Neighborhoods under that are left out, not estimated.
 - Survival values are shares from 0 to 1, rounded to 4 places. A value is `null` when no
   license in the neighborhood was at risk at that age.
-- `as_of` is the license pull date. The weekly refresh rewrites the file.
+- `as_of` is the day the city last updated the license file. The weekly refresh rewrites this file
+  when that date moves.
 
 ## How Scouted should show it
 
 One line in a neighborhood section, with the interval, for example: "About 65 in 100
 DCWP-licensed businesses here still hold their license three years after it was first issued
-(51 to 76). City: 64." Intervals in small neighborhoods are wide, so the number should not be
+(51 to 76). City: 63." Intervals in small neighborhoods are wide, so the number should not be
 used to rank neighborhoods against each other.
 
 What the number covers: premises licenses issued by DCWP only. Restaurants, bars and food

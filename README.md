@@ -1,5 +1,7 @@
 # How long do licensed NYC businesses last, and do 311 complaints predict closure?
 
+**Live site: [orensegal.github.io/nyc-business-survival](https://orensegal.github.io/nyc-business-survival/)**
+
 A dbt project and a short analysis on two NYC open datasets: the city's business licenses
 (DCWP) and 311 complaints. It asks which kinds of licensed businesses, and which boroughs,
 lose the most licenses in the first three years, and whether complaints at a business's
@@ -7,7 +9,7 @@ address in one year predict that its license ends in the next two. The use case 
 where the licensing department should spend pre-renewal outreach. The plan, metrics and
 decision rules were committed before any result ([`docs/prereg.md`](docs/prereg.md), first commit).
 
-**Short answer: about 64% of storefront and other premises licenses are still running three
+**Short answer: about 63% of storefront and other premises licenses are still running three
 years after they were first issued. Bronx and Brooklyn sit below that line, and so do
 pedicab businesses (22%), stoop line stands, dealers in products for the disabled and
 electronics stores. Complaints do not help pick who will close: licenses at addresses with a
@@ -26,26 +28,28 @@ set in advance: ranking licenses before a renewal adds little over contacting ev
 Whether outreach changes renewals was not tested.**
 
 **A third, still open: the same methods, refit on the 2025-26 renewals and frozen on 2026-12-07,
-have scored 2027 renewals that had not happened yet ([`docs/prereg-renewal-2.md`](docs/prereg-renewal-2.md)). The weekly refresh
-grades them as the dates pass; the verdicts are due in February 2028. There is no result yet.**
+have scored 2027 renewals that had not happened yet ([`docs/prereg-renewal-2.md`](docs/prereg-renewal-2.md)). They are
+graded as the dates pass, in a local run, because the per-license scores stay out of git; the
+verdicts are due in February 2028. There is no result yet.**
 
 What the tests say is worth building, and for whom, is in [`docs/product.md`](docs/product.md): the
 value is in how many licenses lapse at each renewal date, not in who. The website leads with that
 2027 renewal planner ([`exports/planner/`](exports/planner/) has the same calendar as CSV).
 
-The results are also a website ([`site/`](site/), static HTML and d3, deployed to GitHub
-Pages by the weekly refresh once the repository is public) and a per-neighborhood feed for Scouted, my pre-opening venue
-briefing service, keyed to the same 2020 neighborhoods ([`exports/scouted/`](exports/scouted/),
-contract in [`docs/scouted-integration.md`](docs/scouted-integration.md)). To view the site
-locally: `python3 -m http.server -d site`.
+The [website](https://orensegal.github.io/nyc-business-survival/) is static HTML and d3 in
+[`site/`](site/), deployed to GitHub Pages on every change and after each weekly refresh. To view
+it locally: `python3 -m http.server -d site`. There is also a per-neighborhood feed for Scouted, my
+pre-opening venue briefing service, keyed to the same 2020 neighborhoods
+([`exports/scouted/`](exports/scouted/), contract in
+[`docs/scouted-integration.md`](docs/scouted-integration.md)).
 
 ![Premises licenses still running, by borough](charts/survival_by_borough.png)
 
 ## The data, and the trap in it
 
-- [DCWP Issued Licenses](https://data.cityofnewyork.us/d/w7w3-xahh): 74,928 rows, pulled
-  2026-12-07. One row per license, with its first issuance date, current expiration date and
-  current status.
+- [DCWP Issued Licenses](https://data.cityofnewyork.us/d/w7w3-xahh): 74,928 rows, last
+  updated by the city on 2026-11-27. One row per license, with its first issuance date, current
+  expiration date and current status.
 - [2020 Neighborhood Tabulation Areas](https://data.cityofnewyork.us/d/9nt8-h7nd): 262 polygons,
   the same geography Scouted uses.
 - [311 Service Requests](https://data.cityofnewyork.us/d/erm2-nwe9), calendar 2023 only, five
@@ -59,7 +63,7 @@ cohorts hold only the businesses that survived.
 
 A plain Kaplan-Meier curve ignores that. It says 89% of premises licenses last three years
 (88.6%). Done properly, with each license entering the risk set only from the date it could
-first have been seen (2022-12-30, or its issuance if later), the figure is 63.6%. Every result
+first have been seen (2022-12-30, or its issuance if later), the figure is 63.4%. Every result
 here uses the second method, called delayed entry or left truncation. One consequence is in
 the cohort table in [`analysis/results.md`](analysis/results.md): licenses issued before 2023
 have no first-year estimate, because the data cannot see their first year.
@@ -71,7 +75,8 @@ version (a business ends when its last license ends) is a check.
 
 **Clock.** Days since first issuance. A license ends when its status is Expired, Failed to
 Renew, Surrendered, Revoked, Close or Out of Business, on its expiration date. Active, Ready
-for Renewal and Suspended licenses are still running on the pull date.
+for Renewal and Suspended licenses are still running. They are censored on the day the city last
+updated the file, not the day it was pulled, so pulling the same file again changes nothing.
 
 **Part 1.** Kaplan-Meier with delayed entry, computed in SQL
 ([`mart_survival_curve`](models/marts/mart_survival_curve.sql)), with log-log Greenwood 95%
@@ -97,21 +102,21 @@ Three-year survival, premises licenses. Full tables, with 12 and 60 months, in
 
 | Group | Licenses | 36 months (95% CI) | High loss |
 |---|---|---|---|
-| All premises | 56,612 | 63.6% (62.9% to 64.4%) | |
-| Bronx | 6,579 | 60.9% (58.6% to 63.1%) | yes |
-| Brooklyn | 14,146 | 61.5% (59.9% to 63.0%) | yes |
-| Queens | 13,933 | 63.1% (61.5% to 64.6%) | |
-| Manhattan | 10,335 | 66.6% (64.7% to 68.4%) | |
-| Staten Island | 3,156 | 70.6% (67.2% to 73.7%) | |
+| All premises | 56,612 | 63.4% (62.6% to 64.1%) | |
+| Bronx | 6,579 | 60.5% (58.2% to 62.8%) | yes |
+| Brooklyn | 14,146 | 61.2% (59.6% to 62.7%) | yes |
+| Queens | 13,933 | 62.8% (61.2% to 64.4%) | |
+| Manhattan | 10,335 | 66.3% (64.4% to 68.1%) | |
+| Staten Island | 3,156 | 70.3% (66.9% to 73.4%) | |
 | Pedicab Business | 343 | 22.1% (17.3% to 27.2%) | yes |
-| Dealer In Products For The Disabled | 2,565 | 53.1% (49.6% to 56.5%) | yes |
-| Stoop Line Stand | 2,856 | 54.2% (51.0% to 57.3%) | yes |
-| Electronics | 7,107 | 57.9% (55.6% to 60.1%) | yes |
-| Home Improvement Contractor | 19,222 | 68.4% (67.1% to 69.6%) | |
-| Electronic Cigarette Dealer | 2,791 | 82.4% (78.3% to 85.7%) | |
+| Dealer In Products For The Disabled | 2,565 | 52.7% (49.2% to 56.0%) | yes |
+| Stoop Line Stand | 2,856 | 53.9% (50.7% to 57.1%) | yes |
+| Electronics | 7,107 | 57.6% (55.3% to 59.8%) | yes |
+| Home Improvement Contractor | 19,222 | 68.2% (66.9% to 69.4%) | |
+| Electronic Cigarette Dealer | 2,791 | 82.3% (78.2% to 85.6%) | |
 
 Individual licenses (tow truck drivers, sightseeing guides and the like) last less:
-43.3% at three years.
+43.0% at three years.
 
 | Complaints question | Risk ratio | 95% CI |
 |---|---|---|
@@ -122,8 +127,8 @@ Crude two-year closure risk was 23.1% with complaints and 21.3% without; within 
 borough the gap disappears. Licenses with three or more complaints closed at 22.3%, no higher
 than those with one or two (23.6%).
 
-**Checks fixed in advance.** At business level, three-year survival is 66.0%. Dropping the 982
-ended licenses that have no real end date (see Limits) gives 64.4%, and the borough order does
+**Checks fixed in advance.** At business level, three-year survival is 65.7%. Dropping the 1,017
+ended licenses that have no real end date (see Limits) gives 64.1%, and the borough order does
 not change. Without them, the complaints risk ratio is still 0.98 (0.93 to 1.03).
 
 ## Neighborhoods and outreach (exploratory, not in the plan)
@@ -131,14 +136,14 @@ not change. Without them, the complaints risk ratio is still 0.98 (0.93 to 1.03)
 Each premises license is placed in a 2020 NTA by its own point (DuckDB spatial, point in
 polygon): 47,565 of 49,121 licenses with a point. 139 neighborhoods have at least 150 premises
 licenses; the rest are shown as too few rather than estimated. Three-year survival runs from
-45.3% (Crown Heights North) to 83.0% (Park Slope), but most intervals are wide, so the map is
+45.0% (Crown Heights North) to 82.7% (Park Slope), but most intervals are wide, so the map is
 for orientation, not ranking.
 
 The outreach list on the page crosses license type with borough (at least 150 licenses per
 cell) and ranks cells by licenses running today times the shortfall against the city figure.
-Nine cells have their whole 36-month interval below 63.6%; the largest are dealers in
-products for the disabled in Brooklyn (728 running, 49.0%) and electronics stores in the Bronx
-(877 running, 54.1%). These cuts were chosen after the plan was written, so they are leads to
+Nine cells have their whole 36-month interval below 63.4%; the largest are dealers in
+products for the disabled in Brooklyn (728 running, 48.5%) and electronics stores in the Bronx
+(877 running, 53.7%). These cuts were chosen after the plan was written, so they are leads to
 check, not findings.
 
 ## Who will not renew (addendum 1, pre-registered)
@@ -211,9 +216,9 @@ After committing the plan I found 985 licenses with status Close whose business 
 running license in the same merged category, issued while the old one was still valid. In September 2026 DCWP folded "Electronics Store"
 and "Electronic & Home Appliance Service Dealer" into "Electronics" and reissued licenses under
 new numbers. Counted as closures, as the plan's definition would, they cut electronics
-three-year survival from 57.9% to 47.7% and the all-premises figure from 63.6% to 62.1%. The
-build treats them as still running (rule `closed_by_category_conversion`). Three borderline
-industries (Employment Agency, Pawnbroker, Secondhand Dealer - Auto) are flagged high loss only
+three-year survival from 57.6% to 47.3% and the all-premises figure from 63.4% to 61.8%. The
+build treats them as still running (rule `closed_by_category_conversion`). Two borderline
+industries (Employment Agency, Pawnbroker) are flagged high loss only
 under the corrected figure, so I leave them out of the short answer. Part 2 is unaffected: every converted license
 expires after its outcome window closes, which `analysis/analyze.py` asserts.
 
@@ -221,6 +226,15 @@ Two smaller departures from the written plan. The truncation date in the build i
 not 2022-12-31, so that licenses expiring on 2022-12-31 enter the risk set before they end.
 The intervals are Greenwood on the log(-log) scale, the variant lifelines reports, because a
 plain Greenwood interval can run past 0 or 1.
+
+**Added 2026-12-21: the censoring date.** The plan censors running licenses on the pull date. The
+city had not changed the file since 2026-11-27, so each weekly pull added days of survival that
+nobody had observed: the same 74,928 rows gave 63.6% on the 2026-12-07 pull and 64.0% on the
+2026-12-21 one. Licenses are now censored on the day the city last updated the file, which gives
+63.4%, and every figure here is restated on that basis. It also counts 1,017 ended licenses
+without a real end date where the plan's rule counted 982. The pre-registrations keep their original
+wording and numbers. The complaints result, the renewal test and the 2027 renewals scored so far do
+not move.
 
 ## Data quality
 
@@ -261,9 +275,10 @@ commits its premises rows only, since an Individual license number leads back to
 ## Limits
 
 - **No real closure date for some licenses.** Surrendered, Revoked and Close licenses often keep
-  a future expiration date, so the end date used is the pull date, later than the truth. That
-  pushes survival up. Dropping them moves three-year survival by under a point. The dbt snapshot
-  records status changes from now on, so real end dates accrue with each pull.
+  a future expiration date, so the end date used is the day the city last updated the file, later
+  than the truth. That pushes survival up. Dropping them moves three-year survival by under a
+  point. The dbt snapshot records status changes from now on, so real end dates accrue with each
+  pull.
 - **A license is not a business.** Licensing ends for reasons other than closing (moving,
   changing category, a license no longer required). The business-level check moves the
   headline by about two points, which is a floor on this, not a full answer.
@@ -292,8 +307,6 @@ commits its premises rows only, since an Individual license number leads back to
   missing, not from a city retention policy I could find.
 - **Databricks not run.** The Databricks target parses in CI. It has not been run against a
   workspace; see [`docs/databricks.md`](docs/databricks.md).
-- **Neither workflow has run on GitHub.** CI and the weekly refresh were run step by step on
-  this machine only.
 
 ## Attacks I tested, and what is left
 
@@ -326,8 +339,11 @@ or flag it before a wrong number ships:
   that disappears gets a row instead of vanishing; `history/pull_stats.csv` counts them each week.
   Checked by deleting a license in a copy of the database. This is the one way to measure the
   city's deletion policy directly instead of inferring it.
-- **Stale data** warns after 10 days; **the site data** must exist and carry every block the page
-  reads, or CI fails.
+- **Same file again.** The city does not update the file every week. The refresh still builds and
+  tests, but commits only when the city's update date has moved, so an old file is never
+  published under a new date. That date is kept with each pull in `history/pull_stats.csv`.
+- **Stale data** warns once the city's file is 10 days old; **the site data** must exist and carry
+  every block the page reads, or CI fails.
 - **Estimators.** The SQL Kaplan-Meier matches lifelines; the Mantel-Haenszel code must meet two
   identities (one stratum gives the crude ratio and its textbook variance; strata with equal
   ratios give exactly that ratio); the renewal script checks its logistic fit, capture and AUC
@@ -342,8 +358,8 @@ A clean-clone run of the refresh steps found two bugs that local runs hid: dlt k
 `~/.dlt`, so a second checkout wrote into the first, and `.gitignore` excluded `site/data`, so
 the deployed site would have had no data. Both are fixed.
 
-The README numbers are from the 2026-12-07 pull. The site and the Scouted feed move with each
-weekly refresh; the README does not.
+The README numbers are from the city file last updated on 2026-11-27. The site and the Scouted feed
+move when the city updates it; the README does not.
 
 Left out on purpose: incremental models (the inputs are small), a semantic layer, SQL lint and
 ADRs. None changes a number or catches a failure the checks above miss.
@@ -354,7 +370,8 @@ ADRs. None changes a number or catches a failure the checks above miss.
 ingest/socrata.py        dlt: licenses (replace), 2020 NTAs, 311 (incremental by month) to parquet
 ingest/make_fixture.py   the PII-free sample CI runs on
 ingest/make_scouted_map.py  2020 NTA to Scouted neighborhood seed
-ingest/history.py        pull-size guard; restores and saves the status snapshot between runs
+ingest/history.py        pull-size guard; checks whether the city's file moved; restores and saves
+                         the status snapshot between runs
 models/staging/          types and names; PII tagged here and nowhere later
 models/quarantine/       data quality rules, one row per broken rule, and a summary
 models/intermediate/     valid licenses, NTA by point in polygon, one survival spell per license,
@@ -364,7 +381,7 @@ models/marts/            star schema: fct_license_spells; dim_business, dim_indu
                          renewal cohorts
 snapshots/               license status history from the first pull on (no names)
 tests/                   reconciliation, clock, curve shape, no look-ahead, no PII in marts,
-                         freshness; a unit test with hand-computed survival values
+                         freshness; unit tests for survival by hand, the censor date and renewal features
 seeds/                   industry map, NTA to Scouted neighborhood
 macros/                  landing (the one DuckDB/Databricks difference), apply_governance
 analysis/analyze.py      lifelines cross-check, checks, risk ratios, results.md, the chart,
@@ -374,7 +391,7 @@ site/index.html          the page
 .github/workflows/       ci.yml on the sample; refresh.yml weekly pull, build, commit
 ```
 
-`dbt build` runs 87 nodes: 3 seeds, 21 models, 1 snapshot, 60 data tests, 1 unit test and 1
+`dbt build` runs 89 nodes: 3 seeds, 21 models, 1 snapshot, 60 data tests, 3 unit tests and 1
 exposure (the page). The curve and summary marts have enforced contracts. The SQL sticks to
 dbt's cross-database macros; the adapter switches are where raw files are read and the two
 spatial calls ([`macros/landing.sql`](macros/landing.sql)). CI builds the sample, runs the lifelines
@@ -405,11 +422,10 @@ Databricks Free Edition: ingest locally, upload the parquet to a Unity Catalog v
 `uv run dbt build --target databricks`. The step-by-step checklist is in
 [`docs/databricks.md`](docs/databricks.md).
 
-The repository is private for now, and the deploy job is skipped until the repository variable
-`PAGES_ENABLED` is `true`. To publish: make the repository public (recreated, see
-`docs/governance.md`), set Settings > Pages > Source to GitHub Actions, then set the variable; `pages.yml` deploys `site/` on every change and after each weekly refresh.
+The site deploys only while the repository variable `PAGES_ENABLED` is `true`. In a fork, set
+Settings > Pages > Source to GitHub Actions first, then the variable.
 
-Status: DuckDB verified end to end. Databricks parses, not run. Neither workflow has run on
-GitHub yet.
+Status: DuckDB verified end to end. CI, the weekly refresh and the deploy run on GitHub. Databricks
+parses, not run.
 
 MIT licence.

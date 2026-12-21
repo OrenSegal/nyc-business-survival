@@ -1,4 +1,5 @@
--- One spell per license: from issuance to its end or to the pull date, on a days-since-issuance clock.
+-- One spell per license: from issuance to its end or to the day the city last updated the file, on a
+-- days-since-issuance clock. Not the pull date: pulling the same file later would add survival nobody saw.
 -- Entry is delayed to the truncation date for licenses issued before it (left truncation, docs/prereg.md).
 with lic as (
     select
@@ -38,7 +39,7 @@ dated as (
         lic.*,
         geo.nta2020,
         geo.nta_name,
-        case when is_event then least(expiration_date, pulled_on) else pulled_on end as end_date,
+        case when is_event then least(expiration_date, source_updated_on) else source_updated_on end as end_date,
         case when issue_date > cast('{{ var("truncation_date") }}' as date) then issue_date
              else cast('{{ var("truncation_date") }}' as date) end              as entry_date,
         coalesce(flags.no_borough, 0) = 0 and license_type = 'Premises'           as has_valid_borough,
@@ -67,7 +68,7 @@ select
     is_event,
     is_category_conversion,
     -- Surrendered, Revoked and Close rows often keep a future expiration: the real end is earlier.
-    is_event and expiration_date > pulled_on                    as end_date_imputed,
+    is_event and expiration_date > source_updated_on            as end_date_imputed,
     issue_date <= cast('{{ var("truncation_date") }}' as date)  as is_left_truncated,
     {{ dbt.datediff('issue_date', 'entry_date', 'day') }}       as entry_day,
     {{ dbt.datediff('issue_date', 'end_date', 'day') }}         as exit_day,
@@ -80,5 +81,6 @@ select
     case when has_valid_borough then coalesce(community_board, 'Unknown') else 'Unknown' end as loc_community_board,
     case when has_valid_borough then coalesce(nta2020, 'Unknown') else 'Unknown' end         as loc_nta2020,
     case when has_valid_borough then coalesce(nta_name, 'Unknown') else 'Unknown' end        as loc_nta_name,
-    pulled_on
+    pulled_on,
+    source_updated_on
 from dated

@@ -117,8 +117,9 @@ def main():
 
     out = ["# Results", "", "Written by `uv run python analysis/analyze.py` from the DuckDB build. "
            "Do not edit by hand.", ""]
-    pulled = con.sql("select max(pulled_on) from main_intermediate.int_license_spells").fetchall()[0][0]
-    out += [f"License data pulled {pulled}. 311 exposure window 2023.", ""]
+    pulled, source = con.sql("select max(pulled_on), max(source_updated_on) from main_intermediate.int_license_spells").fetchall()[0]
+    out += [f"City license file last updated {source}, the date running licenses are censored at; pulled {pulled}. "
+            "311 exposure window 2023.", ""]
 
     # Data quality
     qa = con.sql("select source, rule, action, rows_caught from main_quarantine.qa_summary order by source, action, rows_caught desc").df()
@@ -185,7 +186,7 @@ def main():
     b36 = km_at(biz, entry="entry", exit="exit", event="ended")[36]
     out.append(f"- Business level (Premises, {len(biz):,} businesses): 36-month survival {pct(b36[0])} "
                f"({pct(b36[1])} to {pct(b36[2])}), against {pct(bench.survival)} at license level.")
-    # 2. drop rows whose end date is the pull date because the real one is unknown
+    # 2. drop rows whose end date is the source's update date because the real one is unknown
     clean = prem[~prem.end_date_imputed]
     c36 = km_at(clean)[36]
     out.append(f"- Without the {prem.end_date_imputed.sum():,} ended Premises licenses that have no real end date: "
@@ -196,7 +197,7 @@ def main():
     # Deviation: the pre-registered event definition counted category conversions as closures.
     conv = prem.is_category_conversion
     as_registered = prem.assign(is_event=prem.is_event | conv)
-    # Check the real expiration, not end_date (which the conversion flag resets to the pull date).
+    # Check the real expiration, not end_date (which the conversion flag resets to the censor date).
     early = con.sql("""select count(*) from main_quarantine.qa_license_issues q
                        join main_staging.stg_dcwp__licenses s using (license_nbr)
                        where q.rule = 'closed_by_category_conversion' and s.expiration_date < date '2026-01-01'""").fetchall()[0][0]
@@ -265,8 +266,8 @@ def main():
 
     dose = [{"complaints": str(d), "licenses": int(len(g)), "ended": float(g.ended_in_window.mean())}
             for d, g in lm.groupby("dose", observed=True)]
-    export_site(con, naive, pulled, {
-        "pulled_on": str(pulled), "staged": int(staged), "spells": int(len(spells)),
+    export_site(con, naive, source, {
+        "pulled_on": str(pulled), "source_updated_on": str(source), "staged": int(staged), "spells": int(len(spells)),
         "naive_36": naive_36, "business_36": b36, "no_imputed_36": c36, "n_imputed": int(prem.end_date_imputed.sum()),
         "check": check_lines[0],
         "deviation": {"conversions": int(conv.sum()), "all_registered": reg_all[0], "electronics_registered": reg_elec[0], "flips": flips},
@@ -306,7 +307,7 @@ def og_card(data: dict, out: Path):
     plt.close(fig)
 
 
-def export_site(con, naive: pd.DataFrame, pulled, facts: dict):
+def export_site(con, naive: pd.DataFrame, source, facts: dict):
     """Aggregates only, for site/ and the Scouted feed. No license rows, no cell under MIN_CELL."""
     summ = con.sql("select * from main_marts.mart_survival_summary").df()
     curve = con.sql("select * from main_marts.mart_survival_curve").df()
@@ -316,11 +317,15 @@ def export_site(con, naive: pd.DataFrame, pulled, facts: dict):
                    join main_marts.dim_location l using (location_key)
                    left join main.scouted_neighborhoods m on m.nta2020 = l.nta2020
                    where f.license_type = 'Premises'""").df()
-    running = ~f.is_event & (f.end_date == pd.Timestamp(pulled))
+    running = ~f.is_event
 
     def counts(col, name):
-        g = f[f[col] == name] if col else f
+        g = f[f[col] == name]
         return int(len(g)), int(running[g.index].sum())
+
+    # f holds premises only; the "all" rows cover Individual licenses too
+    by_type = {t: (n, run) for t, n, run in con.sql(
+        "select license_type, count(*), count(*) filter (where not is_event) from main_marts.fct_license_spells group by 1").fetchall()}
 
     col_of = {"borough": "borough", "industry": "industry", "nta2020": "nta2020",
               "scouted_neighborhood": "scouted_slug", "industry_borough": None}
@@ -334,7 +339,7 @@ def export_site(con, naive: pd.DataFrame, pulled, facts: dict):
                 sub = f[(f.industry == ind) & (f.borough == bor)]
                 n, run = int(len(sub)), int(running[sub.index].sum())
             elif gt == "all":
-                n, run = counts(None, None)
+                n, run = by_type[gn]
             else:
                 n, run = counts(col_of[gt], gn)
             assert n >= MIN_CELL, f"{gt} {gn} has {n} licenses, under the publishing floor"
@@ -384,6 +389,7 @@ def export_site(con, naive: pd.DataFrame, pulled, facts: dict):
                    **{f"borough:{b}": monthly("borough", b) for b in summ[summ.group_type == "borough"].group_name.unique()},
                    **{f"industry:{i['name']}": monthly("industry", i["name"]) for i in industries}},
     }
+    assert sum(r["licenses"] for r in data["all"]) == facts["spells"], "the license types must add up to every license"
     names = dict(con.sql("select nta2020, nta_name from main_staging.stg_dcp__nta2020").fetchall())
     for r in data["nta"]:
         r["label"] = names.get(r["name"], r["name"])
@@ -413,7 +419,7 @@ def export_site(con, naive: pd.DataFrame, pulled, facts: dict):
     out = ROOT / "exports" / "scouted"
     out.mkdir(parents=True, exist_ok=True)
     (out / "neighborhood_business_survival.json").write_text(json.dumps({
-        "as_of": str(pulled), "city_id": "nyc",
+        "as_of": str(source), "city_id": "nyc",
         "source": "NYC DCWP Issued Licenses (w7w3-xahh), 2020 NTAs (9nt8-h7nd); github.com/OrenSegal/nyc-business-survival",
         "method": "Kaplan-Meier with delayed entry from 2022-12-30; premises licenses; 95% log-log Greenwood intervals",
         "min_licenses": MIN_CELL, "rows": feed}, indent=1))

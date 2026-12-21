@@ -42,4 +42,4 @@ Fit on 25,731 2023-24 renewals, scored on 25,581 2025-26 renewals that were alre
 
 AUC: rule 0.547, logistic 0.598, boosted 0.604. Brier: logistic 0.1621, boosted 0.1620. Calibration slope: logistic 0.81, boosted 0.73.
 
-Counts, same split: weighted error 7.2% for the naive type rate, 7.4% for the logistic model.
+Counts, same split: weighted error 7.2% for the naive type rate, 7.4% for the logistic model. Without Home Improvement Contractor, 53.7% of the licenses: 13.6% and 13.8%. One backtest, one renewal step.
