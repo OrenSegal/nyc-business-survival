@@ -7,7 +7,7 @@ the repo has already shown and what it has not, and the smallest piece that ship
 ## What the tests settled
 
 - **Survival is overstated unless deletions are handled.** The naive three-year figure is 88.6%;
-  corrected for the city deleting old closures, it is 63.6%. That correction is the base of
+  corrected for the city deleting old closures, it is 63.4%. That correction is the base of
   everything else.
 - **Complaints do not pick who will close** (risk ratio 0.98). Do not build targeting on 311.
 - **Ranking licenses before a renewal adds little.** The best model reached 16.2% of lapses by
