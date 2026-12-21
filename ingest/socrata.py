@@ -16,11 +16,13 @@ import datetime as dt
 import json
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import dlt
 from dlt.sources.helpers import requests  # retries with backoff on 429/5xx
 
 BASE = "https://data.cityofnewyork.us/resource"
+META = "https://data.cityofnewyork.us/api/views"
 PAGE = 50_000
 # Complaint types about what a business does, plus HEAT/HOT WATER as the placebo (docs/prereg.md).
 COMPLAINT_TYPES = [
@@ -46,12 +48,20 @@ def pages(dataset: str, params: dict):
         offset += len(rows)
 
 
+def rows_updated_on(dataset: str) -> str:
+    """The New York day the city last changed any row of the dataset: nothing after it is known."""
+    r = requests.get(f"{META}/{dataset}.json", timeout=60)
+    r.raise_for_status()
+    return dt.datetime.fromtimestamp(r.json()["rowsUpdatedAt"], ZoneInfo("America/New_York")).date().isoformat()
+
+
 # Dates stay text: dlt would otherwise parse them as UTC timestamps, and a local-timezone cast to date shifts them a day.
 @dlt.resource(name="licenses", write_disposition="replace", columns={c: {"data_type": "text"} for c in ("license_creation_date", "lic_expir_dd")})
 def licenses(pulled_on: str):
     # The source is a current snapshot, so each pull replaces the last; history accrues in the dbt snapshot.
+    source_updated_on = rows_updated_on("w7w3-xahh")  # read first: an update mid-pull must not postdate the rows
     for rows in pages("w7w3-xahh", {"$order": "license_nbr"}):
-        yield [{**row, "pulled_on": pulled_on} for row in rows]
+        yield [{**row, "pulled_on": pulled_on, "source_updated_on": source_updated_on} for row in rows]
 
 
 @dlt.resource(name="nta2020", write_disposition="replace")

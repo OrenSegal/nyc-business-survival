@@ -25,5 +25,7 @@ select
     address_building,
     address_street_name,
     apt_suite,
-    {{ to_date('pulled_on') }}                  as pulled_on
+    {{ to_date('pulled_on') }}                  as pulled_on,
+    -- The day the city last changed the file; nothing after it is known, however late the pull.
+    {{ to_date('source_updated_on') }}          as source_updated_on
 from {{ landing('licenses') }}

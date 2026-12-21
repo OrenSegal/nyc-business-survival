@@ -35,3 +35,70 @@ unit_tests:
         - {group_type: issue_year, group_name: '2024', day: 5, n_at_risk: 3, n_events: 1, survival: 0.666666666667}
         - {group_type: issue_year, group_name: '2024', day: 8, n_at_risk: 3, n_events: 1, survival: 0.444444444444}
         - {group_type: issue_year, group_name: '2024', day: 10, n_at_risk: 2, n_events: 1, survival: 0.222222222222}
+
+  - name: spells_censored_at_source_date
+    description: >
+      The city last updated the file on 2024-06-01; it was pulled a month later. R still runs, so it is
+      censored at the update, not the pull. S was surrendered with an expiration after the update, so
+      its real end is unknown and the update stands in. E ended on its own expiration date.
+    model: int_license_spells
+    given:
+      - input: ref('int_licenses_valid')
+        rows:
+          - {license_nbr: R, license_type: Premises, license_status: Active, issue_date: 2024-01-01, expiration_date: 2025-01-01, pulled_on: 2024-07-01, source_updated_on: 2024-06-01}
+          - {license_nbr: S, license_type: Premises, license_status: Surrendered, issue_date: 2024-01-01, expiration_date: 2024-06-15, pulled_on: 2024-07-01, source_updated_on: 2024-06-01}
+          - {license_nbr: E, license_type: Premises, license_status: Expired, issue_date: 2024-01-01, expiration_date: 2024-05-01, pulled_on: 2024-07-01, source_updated_on: 2024-06-01}
+      - input: ref('qa_license_issues')
+        rows: []
+      - input: ref('industry_map')
+        rows: []
+      - input: ref('int_license_nta2020')
+        rows: []
+      - input: ref('qa_license_geo_issues')
+        rows: []
+    expect:
+      rows:
+        - {license_nbr: R, end_date: 2024-06-01, is_event: false, end_date_imputed: false}
+        - {license_nbr: S, end_date: 2024-06-01, is_event: true, end_date_imputed: true}
+        - {license_nbr: E, end_date: 2024-05-01, is_event: true, end_date_imputed: false}
+
+  - name: renewal_other_license_ignores_censor_date
+    description: >
+      F is due 2027-02-28, so its features are dated 2026-11-30. The same business runs O, censored
+      three days earlier because the file has not changed since. O still counts as another license.
+      The 50 T rows only clear the model's minimum training cohort.
+    model: mart_renewal_cohort
+    given:
+      - input: ref('int_license_spells')
+        format: sql
+        rows: |
+          select 'F' as license_nbr, 'b1' as business_unique_id, 'X' as industry, 'Bronx' as borough,
+                 date '2020-01-01' as issue_date, date '2026-11-27' as end_date, false as is_event,
+                 false as end_date_imputed, true as has_valid_bbl, 'Premises' as license_type
+          union all
+          select 'O', 'b1', 'Y', 'Bronx', date '2020-01-01', date '2026-11-27', false, false, true, 'Premises'
+          union all
+          select 'T' || i, 't' || i, 'X', 'Bronx', date '2020-01-01', date '2023-02-28', true, false, true, 'Premises'
+          from range(50) as r(i)
+      - input: ref('int_license_status')
+        format: sql
+        rows: |
+          select 'F' as license_nbr, date '2027-02-28' as expiration_date
+          union all select 'O', date '2027-06-30'
+          union all select 'T' || i, date '2023-02-28' from range(50) as r(i)
+      - input: ref('renewal_schedule')
+        rows:
+          - {industry: X, d_train: 2023-02-28, d_test: 2025-02-28}
+    expect:
+      format: sql
+      rows: |
+        select 'F' as license_nbr, 'X' as industry, 'forecast' as split, date '2027-02-28' as due_date,
+               date '2026-11-30' as features_as_of, 'Bronx' as borough, '4 to 8' as years_licensed,
+               true as has_other_license, true as has_valid_bbl, cast(null as boolean) as not_renewed
+        union all
+        select 'F', 'X', 'test', date '2025-02-28', date '2024-11-30', 'Bronx', '4 to 8', true, true, false
+        union all
+        select 'F', 'X', 'train', date '2023-02-28', date '2022-11-30', 'Bronx', '2 to 4', true, true, false
+        union all
+        select 'T' || i, 'X', 'train', date '2023-02-28', date '2022-11-30', 'Bronx', '2 to 4', false, true, true
+        from range(50) as r(i)

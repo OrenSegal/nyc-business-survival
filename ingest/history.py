@@ -4,8 +4,10 @@ and committed by the refresh workflow (premises licenses only; Individual histor
 local database).
 
     uv run python ingest/history.py guard     # after ingest, before dbt build
+    uv run python ingest/history.py moved     # prints moved=true or false: has the city's file changed?
     uv run python ingest/history.py restore   # before dbt build
     uv run python ingest/history.py save      # after dbt build
+    uv run python ingest/history.py --check   # self-check only (CI)
 """
 
 import csv
@@ -29,6 +31,15 @@ def landed_rows(con) -> int:
     return con.sql(f"select count(*) from read_parquet('{LANDING}/licenses/*.parquet')").fetchall()[0][0]
 
 
+def source_date(con) -> str:
+    return con.sql(f"select max(source_updated_on) from read_parquet('{LANDING}/licenses/*.parquet')").fetchall()[0][0]
+
+
+def moved(prev: dict | None, source: str) -> bool:
+    """False when this pull is the same city file as the last one saved: nothing new to publish."""
+    return prev is None or prev["source_updated_on"] != source
+
+
 def last_stats() -> dict | None:
     if not STATS.exists():
         return None
@@ -44,6 +55,12 @@ if cmd == ["guard"]:
         sys.exit(f"license pull has {n} rows, under {MIN_RATIO:.0%} of {prev['license_rows']} on "
                  f"{prev['pulled_on']}: not building or snapshotting. Rerun the ingest.")
     print(f"license pull: {n} rows (last: {prev['license_rows'] if prev else 'none'})")
+elif cmd == ["moved"]:
+    print(f"moved={str(moved(last_stats(), source_date(duckdb.connect()))).lower()}")
+elif cmd == ["--check"]:
+    last = {"source_updated_on": "2026-11-27"}
+    assert moved(None, "2026-11-27") and moved(last, "2026-12-04") and not moved(last, "2026-11-27")
+    print("history: self-check passed")
 elif cmd == ["restore"]:
     con = duckdb.connect(DB)
     if FILE.exists():
@@ -65,8 +82,8 @@ elif cmd == ["save"]:
     with STATS.open("a", newline="") as f:
         w = csv.writer(f)
         if new:
-            w.writerow(["pulled_on", "license_rows", "history_rows", "deleted_rows"])
-        w.writerow([datetime.date.today().isoformat(), landed_rows(con), saved, deleted])
+            w.writerow(["pulled_on", "license_rows", "history_rows", "deleted_rows", "source_updated_on"])
+        w.writerow([datetime.date.today().isoformat(), landed_rows(con), saved, deleted, source_date(con)])
     print("saved", saved, "rows,", deleted, "deletion records")
 else:
     sys.exit(__doc__)

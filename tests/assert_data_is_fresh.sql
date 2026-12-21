@@ -1,5 +1,6 @@
--- Warns when the newest pull is more than 10 days old: the scheduled refresh has stopped.
+-- Warns when the city's file is more than 10 days old: it stopped updating, or the refresh stopped.
+-- Checks the source's own date: a new pull of an unchanged file is not new data.
 {{ config(severity='warn') }}
-select max(pulled_on) as last_pull
+select max(source_updated_on) as last_source_update
 from {{ ref('stg_dcwp__licenses') }}
-having max(pulled_on) < {{ dbt.dateadd('day', -10, dbt.current_timestamp()) }}
+having max(source_updated_on) < {{ dbt.dateadd('day', -10, dbt.current_timestamp()) }}
