@@ -28,8 +28,9 @@ set in advance: ranking licenses before a renewal adds little over contacting ev
 Whether outreach changes renewals was not tested.**
 
 **A third, still open: the same methods, refit on the 2025-26 renewals and frozen on 2026-12-07,
-have scored 2027 renewals that had not happened yet ([`docs/prereg-renewal-2.md`](docs/prereg-renewal-2.md)). The weekly refresh
-grades them as the dates pass; the verdicts are due in February 2028. There is no result yet.**
+have scored 2027 renewals that had not happened yet ([`docs/prereg-renewal-2.md`](docs/prereg-renewal-2.md)). They are
+graded as the dates pass, in a local run, because the per-license scores stay out of git; the
+verdicts are due in February 2028. There is no result yet.**
 
 What the tests say is worth building, and for whom, is in [`docs/product.md`](docs/product.md): the
 value is in how many licenses lapse at each renewal date, not in who. The website leads with that
