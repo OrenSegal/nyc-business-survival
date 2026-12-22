@@ -60,13 +60,17 @@ def fit_all(tr: pd.DataFrame) -> dict:
             "bor_rate": tr.groupby("borough").not_renewed.mean().to_dict(), "overall": float(y.mean())}
 
 
+def rule_score(m: dict, df: pd.DataFrame) -> np.ndarray:
+    """The type's rate, with the borough's rate small enough to only order licenses within a type."""
+    return (df.industry.map(m["ind_rate"]).fillna(m["overall"]).to_numpy()
+            + 1e-6 * df.borough.map(m["bor_rate"]).fillna(m["overall"]).to_numpy())
+
+
 def predict(m: dict, df: pd.DataFrame) -> pd.DataFrame:
     z = design(df, m["levels"]) @ np.array(m["beta"])
-    rule = (df.industry.map(m["ind_rate"]).fillna(m["overall"]).to_numpy()
-            + 1e-6 * df.borough.map(m["bor_rate"]).fillna(m["overall"]).to_numpy())
     return pd.DataFrame({"p_logistic": 1 / (1 + np.exp(-z)),
                          "p_gbm": m["gbm"].predict_proba(as_cat(df, m["levels"]))[:, 1],
-                         "rule_score": rule, "tie": tie(df.license_nbr)}, index=df.index)
+                         "rule_score": rule_score(m, df), "tie": tie(df.license_nbr)}, index=df.index)
 
 
 def sha(p: Path) -> str:
@@ -231,10 +235,10 @@ def verdicts(g: pd.DataFrame, unresolved: pd.DataFrame) -> dict:
 
 
 def grade(df: pd.DataFrame, led: pd.DataFrame, pulled: date, verdict_file: Path = DIR / "verdict.json",
-          rates: dict | None = None) -> dict:
-    if rates is None:
-        rates = json.loads((DIR / "logistic_rule.json").read_text())["ind_rate"]
-    fc = df[df.split == "forecast"][["license_nbr", "industry", "due_date", "not_renewed"]]
+          m: dict | None = None) -> dict:
+    if m is None:
+        m = json.loads((DIR / "logistic_rule.json").read_text())
+    fc = df[df.split == "forecast"][["license_nbr", "industry", "borough", "due_date", "not_renewed"]]
     sched = (fc.groupby(["industry", "due_date"]).size().rename("cohort").reset_index().sort_values("due_date"))
     scored = led.groupby(["industry", "due_date"]).agg(scored=("license_nbr", "size"),
                                                         scored_on=("scored_on", "min")).reset_index()
@@ -259,6 +263,8 @@ def grade(df: pd.DataFrame, led: pd.DataFrame, pulled: date, verdict_file: Path 
            "missing_from_ledger": int(len(fc_g) - fc_g.merge(led[["license_nbr", "due_date"]]).shape[0]),
            "unresolved": int(((g._merge == "both") & g.not_renewed.isna()).sum()), "per_date": []}
     g = g[g._merge == "both"]
+    # the ledger's six decimals drop the rule's borough tie-break, and its rows never change: rebuild it here
+    g = g.assign(rule_score=rule_score(m, g))
     unres, g = g[g.not_renewed.isna()], g.dropna(subset=["not_renewed"])
     for (i, d), part in g.groupby(["industry", "due_date"]):
         if part.not_renewed.nunique() == 2:
@@ -266,8 +272,8 @@ def grade(df: pd.DataFrame, led: pd.DataFrame, pulled: date, verdict_file: Path 
     if len(g) and g.not_renewed.nunique() == 2:
         out["interim"] = evaluate(g, boot=False)
     # count forecasts for every scored date; actuals only where graded
-    out["counts"] = counts(led, rates).assign(due_date=lambda d: d.due_date.astype(str)).to_dict("records")
-    cg = counts(g, rates) if len(g) else pd.DataFrame()
+    out["counts"] = counts(led, m["ind_rate"]).assign(due_date=lambda d: d.due_date.astype(str)).to_dict("records")
+    cg = counts(g, m["ind_rate"]) if len(g) else pd.DataFrame()
     out["counts_graded"] = cg.assign(due_date=lambda d: d.due_date.astype(str)).to_dict("records") if len(cg) else []
     out["final"] = pulled >= VERDICT_ON
     if out["final"]:
@@ -450,16 +456,20 @@ def self_check():
     # cells chosen so the main-effects logistic ranks the wrong cell first and trees do not
     rate = {("x", "b"): .05, ("x", "q"): .5, ("y", "b"): .5, ("y", "q"): .2}
     df["not_renewed"] = (rng.random(n) < np.array([rate[k] for k in zip(df.industry, df.borough)])).astype(float)
-    p = predict(fit_all(df), df)
+    m = fit_all(df)
+    p = predict(m, df)
     due = date(2027, 2, 28)
     fc = df.assign(split="forecast", due_date=due, features_as_of=due - timedelta(days=90))
     fc.loc[:9, "not_renewed"] = np.nan
     sl = pd.concat([fc[["license_nbr", "industry", "due_date", "features_as_of"]].assign(scored_on=date(2026, 12, 7)),
-                    p], axis=1).iloc[5:]
+                    p.assign(rule_score=p.rule_score.round(6))], axis=1).iloc[5:]  # as the ledger stores it
     with tempfile.TemporaryDirectory() as tmp:
         vf = Path(tmp) / "verdict.json"
-        rates = {"x": .3, "y": .3}
-        r1 = grade(fc, sl, date(2028, 2, 5), vf, rates)
+        r1 = grade(fc, sl, date(2028, 2, 5), vf, m)
+        y = fc.not_renewed.to_numpy()[10:]
+        exact, stored = (capture(s.to_numpy()[10:], p.tie.to_numpy()[10:], y, .10)
+                         for s in (p.rule_score, p.rule_score.round(6)))
+        assert exact != stored and r1["verdict"]["main"]["rule_10"] == exact, "the rule lost its borough tie-break"
         assert r1["verdict"]["counts"]["dates"] == 2 and "forecaster" in r1["verdict"]["counts"]
         assert r1["unresolved"] == 5 and r1["missing_from_ledger"] == 5 and r1["dropped_gone"] == 0
         assert r1["verdict"]["main"]["verdict_b"] == "switch", r1["verdict"]["main"]
@@ -467,8 +477,8 @@ def self_check():
                                                                     "training_nonrenewal": .2})
         assert "Verdict A:" in text and block["final"] and block["result"]["verdict_b"] == "switch"
         vf.write_text(vf.read_text().replace('"switch"', '"keep"'))
-        assert grade(fc, sl, date(2028, 3, 1), vf, rates)["verdict"]["main"]["verdict_b"] == "keep"
-        assert "verdict" not in grade(fc, sl, date(2027, 6, 1), vf, rates)
+        assert grade(fc, sl, date(2028, 3, 1), vf, m)["verdict"]["main"]["verdict_b"] == "keep"
+        assert "verdict" not in grade(fc, sl, date(2027, 6, 1), vf, m)
     c = count_verdict(pd.DataFrame({"actual": [100., 50], "naive": [90., 50], "model": [100., 50], "lo": [80., 40], "hi": [99., 60]}))
     assert abs(c["wape_naive"] - 10 / 150) < 1e-12 and c["forecaster"] == "model" and c["inside_80"] == 1
     # a large type forecast exactly hides a small one that is 20% off
