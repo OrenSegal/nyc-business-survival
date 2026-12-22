@@ -195,7 +195,10 @@ deviation from addendum 2, decided 2026-12-08); at each scoring the SHA-256 of t
 is appended to [`forecast/ledger_commitments.csv`](forecast/ledger_commitments.csv), so the
 ledger can be shown unchanged when it is graded or opened. Scoring and grading therefore run
 where the ledger lives, not on the GitHub runner. `verify` fails if the ledger no longer
-matches any published hash, and every use fails if a frozen file no longer matches its hash. Each date is graded 90 days after it; the
+matches any published hash, and every use fails if a frozen file no longer matches its hash.
+The ledger keeps six decimals, which drops the rule's borough tie-break, so grading rebuilds the
+rule's score from the frozen rates and each license's borough in the current file (found
+2026-12-21, before any date was graded). Each date is graded 90 days after it; the
 verdicts (logistic against the rule, by the addendum 1 bars; boosted against logistic, by at
 least 2 points with an interval above 0 and calibration passing) use all 2027 dates pooled, at
 the first refresh on or after 2028-02-01. Status and schedule in
