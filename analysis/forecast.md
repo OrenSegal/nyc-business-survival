@@ -2,13 +2,13 @@
 
 Three rankers were refit on 25,581 resolved 2025-26 renewals (20.9% not renewed) and frozen on the 2026-12-07 pull: the type rule and the logistic model, by the same methods as addendum 1, and a gradient-boosted challenger. Their file hashes are in `forecast/manifest.json`; the refresh checks them before every use.
 
-Latest pull: 2026-12-07. Licenses scored so far: 14,755. The verdicts are fixed at the first refresh on or after 2028-02-01.
+Latest pull: 2026-12-21. Licenses scored so far: 16,463. The verdicts are fixed at the first refresh on or after 2028-02-01.
 
 | Type | Due | Cohort now | Scored | Scored on | Scored from | Graded from | Status |
 |---|---|---|---|---|---|---|---|
 | Debt Collection Agency | 2027-01-31 | 1,330 | 1330 | 2026-12-07 | 2026-11-02 | 2027-05-01 | scored, waiting |
 | Home Improvement Contractor | 2027-02-28 | 13,425 | 13425 | 2026-12-07 | 2026-11-30 | 2027-05-29 | scored, waiting |
-| Dealer In Products For The Disabled | 2027-03-15 | 1,708 | - | - | 2026-12-15 | 2027-06-13 | not yet scored |
+| Dealer In Products For The Disabled | 2027-03-15 | 1,708 | 1708 | 2026-12-21 | 2026-12-15 | 2027-06-13 | scored, waiting |
 | Garage & Parking Lot | 2027-03-31 | 1,655 | - | - | 2026-12-31 | 2027-06-29 | not yet scored |
 | Pawnbroker | 2027-04-30 | 274 | - | - | 2027-01-30 | 2027-07-29 | not yet scored |
 | Scrap Metal Processor | 2027-06-30 | 81 | - | - | 2027-04-01 | 2027-09-28 | not yet scored |
@@ -27,6 +27,7 @@ Naive: the type's 2025-26 rate times licenses scored. Model: the sum of frozen l
 
 | Type | Due | Licenses | Naive | 80% interval | Model | Actual |
 |---|---|---|---|---|---|---|
+| Dealer In Products For The Disabled | 2027-03-15 | 1,708 | 528 | 283 to 609 | 557 | not yet |
 | Debt Collection Agency | 2027-01-31 | 1,330 | 303 | 162 to 349 | 301 | not yet |
 | Home Improvement Contractor | 2027-02-28 | 13,425 | 2,678 | 1,435 to 3,087 | 2,639 | not yet |
 
