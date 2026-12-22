@@ -201,8 +201,8 @@ least 2 points with an interval above 0 and calibration passing) use all 2027 da
 the first refresh on or after 2028-02-01. Status and schedule in
 [`analysis/forecast.md`](analysis/forecast.md).
 
-So far 14,755 licenses are scored: Debt Collection Agency (due 2027-01-31) and Home Improvement
-Contractor (2027-02-28). No date has been graded.
+So far 16,463 licenses are scored: Debt Collection Agency (due 2027-01-31), Home Improvement
+Contractor (2027-02-28) and Dealer In Products For The Disabled (2027-03-15). No date has been graded.
 
 Post hoc, and deciding nothing: fit on 2023-24 and scored on the spent 2025-26 renewals, the
 boosted model reaches 16.2% of lapses at 10% contacted, the same as the logistic model (16.1%
